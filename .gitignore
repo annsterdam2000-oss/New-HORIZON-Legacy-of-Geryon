@@ -1,0 +1,12 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local notes and temporary files
+*.log
+*.tmp
+.env
+.env.*
+!.env.example
