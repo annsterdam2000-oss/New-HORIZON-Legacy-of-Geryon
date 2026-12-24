@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/main.css?v=20261224-incident01">
+  <link rel="stylesheet" href="styles/main.css?v=20261224-incident02?v=20261224-incident01">
 </head>
 <body>
   <div class="shell">
@@ -20,7 +20,7 @@
       </a>
       <div class="topbar-right">
         <label class="language-control"><span class="sr-only">Language</span><select id="language-select" aria-label="Language"><option value="en">EN</option><option value="ru">RU</option></select></label><span class="connection"><i></i> <span data-i18n="connection">LOCAL INSTANCE</span></span>
-        <span class="version">BUILD 0.2.0</span>
+        <span class="version">BUILD 0.2.1</span>
       </div>
     </header>
 
@@ -108,8 +108,9 @@
         <p class="incident-description" id="incident-description" aria-live="polite"></p>
         <div class="incident-actions">
           <button type="button" class="button button-secondary" id="incident-diagnose" data-i18n="incident.diagnose">ЗАПУСТИТЬ ДИАГНОСТИКУ</button>
-          <button type="button" class="button button-primary" id="incident-recover" data-i18n="incident.recover" hidden>ПОДТВЕРДИТЬ ВОССТАНОВЛЕНИЕ</button>
+          
         </div>
+        <div id="incident-workflow" class="incident-workflow" aria-live="polite"></div>
       </section>
 
       <section class="panel archive-panel" id="archive-panel" aria-labelledby="archive-heading">
@@ -153,8 +154,8 @@
   <script src="scripts/database.js?v=20261224-incident01"></script>
   <script src="scripts/watcher.js"></script>
   <script src="scripts/save.js"></script>
-  <script src="scripts/i18n.js?v=20261224-2"></script>
-  <script src="scripts/game.js?v=20261224-incident01"></script>
+  <script src="scripts/i18n.js?v=20261224-incident02?v=20261224-2"></script>
+  <script src="scripts/game.js?v=20261224-incident02?v=20261224-incident01"></script>
   <script src="scripts/main.js"></script>
 </body>
 </html>
