@@ -1,5 +1,5 @@
 (() => {
-  const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}},story:{boot:false,g01:false,trace:false,puzzleSolved:false}});
+  const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}},story:{boot:false,g01:false,trace:false,puzzleSolved:false,watcherAwake:false,watcherWakeLogged:false,watcherSessionLogged:false,watcherForwarded:false}});
   const loaded = window.Save.load();
   const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents,assignments:{...(loaded.agents?.assignments || {})}},story:{...freshState().story,...loaded.story}} : freshState();
   // Migrate existing saves without resetting progress: infer chapter unlocks from current game state.
@@ -53,6 +53,26 @@
       puzzle.hidden = false;
       puzzle.innerHTML = `<article class="archive-entry archive-message"><div class="archive-entry-head"><span>${window.I18n.t("archive.message.title")}</span><b>UNKNOWN</b></div><p class="unknown-message">${window.I18n.t("archive.message.body")}</p></article><p class="puzzle-feedback is-correct">${window.I18n.t("archive.puzzle.correct")}</p>`;
     }
+  };
+  const startBackgroundObserver = () => {
+    if (!state.server.online || !state.story.g01) return;
+    if (!state.story.watcherAwake) {
+      state.story.watcherAwake = true;
+      window.Save.store(state);
+    }
+    // The observer stays unnamed in the player's interface during Chapter 1.
+    const schedule = (flag, key, delay) => {
+      if (state.story[flag]) return;
+      window.setTimeout(() => {
+        if (state.story[flag]) return;
+        state.story[flag] = true;
+        log(key);
+        window.Save.store(state);
+      }, delay);
+    };
+    schedule("watcherWakeLogged","log.background.wake",450);
+    schedule("watcherSessionLogged","log.background.session",1350);
+    schedule("watcherForwarded","log.background.forwarded",2600);
   };
   const render = () => {
     const online = state.server.online;
@@ -134,7 +154,7 @@
     $("bonuses-toggle").querySelector("[data-bonus-label]").textContent = window.I18n.t(expanded ? "bonuses.show" : "bonuses.hide");
   });
   $("restore-button").addEventListener("click",() => {
-    if (window.Servers.restore(state)) { state.story.boot=true; state.story.g01=true; log("log.restored"); render(); window.Save.store(state); }
+    if (window.Servers.restore(state)) { state.story.boot=true; state.story.g01=true; log("log.restored"); render(); window.Save.store(state); startBackgroundObserver(); }
   });
   $("upgrade-button").addEventListener("click",() => {
     if (window.Servers.upgrade(state)) { log("log.upgraded",{level:state.server.level}); render(); window.Save.store(state); }
@@ -194,6 +214,7 @@
     $("agents-grid").querySelectorAll("[data-role-toggle]").forEach(item => item.setAttribute("aria-expanded","false"));
   });
   if (loaded) log("log.loaded");
+  startBackgroundObserver();
   window.setInterval(() => {
     const now = Date.now();
     const elapsed = Math.min((now-lastTick)/1000,10);
