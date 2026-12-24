@@ -84,3 +84,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .archive-message{border-color:#806c48}
 .unknown-message{margin:14px 0 2px;color:var(--accent);font:18px 'JetBrains Mono',monospace;letter-spacing:.02em}
 @media(max-width:560px){.puzzle-options{grid-template-columns:1fr}.archive-entry-head{align-items:flex-start}}
+
+/* WATCHER-triggered restricted archive interaction */
+.archive-request-button{margin-top:12px;padding:9px 12px;border:1px solid #66563f;background:transparent;color:var(--accent);font:9px 'JetBrains Mono',monospace;letter-spacing:.06em;cursor:pointer}
+.archive-request-button:hover,.archive-request-button:focus-visible{background:rgba(217,183,126,.08);border-color:var(--accent);outline:none}
+.archive-request-status{color:var(--muted)!important;font:9px 'JetBrains Mono',monospace}
