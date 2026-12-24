@@ -55,5 +55,6 @@
     if (now-lastSave > 3000) { window.Save.store(state); lastSave = now; }
   },250);
   render();
+  window.addEventListener("horizon-language-change",render);
   window.Game = {state, reset() { Object.assign(state,freshState()); window.Save.clear(); log("log.cleared"); render(); }};
 })();
