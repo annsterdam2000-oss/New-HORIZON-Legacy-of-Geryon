@@ -77,7 +77,11 @@
   let language = localStorage.getItem("horizon-language") || "ru";
   if (!dictionaries[language]) language = "en";
   const t = (key, vars={}) => {
-    let value = dictionaries[language][key] || dictionaries.en[key] || key;
+    let value = dictionaries[language][key] || dictionaries.en[key];
+    if (!value) {
+      // Never expose internal localization identifiers in the player-facing UI.
+      value = language === "ru" ? "Данные интерфейса недоступны" : "Interface text unavailable";
+    }
     for (const [name,replacement] of Object.entries(vars)) value=value.replaceAll("{"+name+"}",String(replacement));
     return value;
   };
