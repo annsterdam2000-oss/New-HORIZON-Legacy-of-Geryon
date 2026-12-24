@@ -89,3 +89,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .archive-request-button{margin-top:12px;padding:9px 12px;border:1px solid #66563f;background:transparent;color:var(--accent);font:9px 'JetBrains Mono',monospace;letter-spacing:.06em;cursor:pointer}
 .archive-request-button:hover,.archive-request-button:focus-visible{background:rgba(217,183,126,.08);border-color:var(--accent);outline:none}
 .archive-request-status{color:var(--muted)!important;font:9px 'JetBrains Mono',monospace}
+
+
+/* Database storage panel */
+.database-panel{min-width:0}
+.database-capacity{display:flex;align-items:baseline;gap:8px;margin:17px 0 10px;font:11px 'JetBrains Mono',monospace;color:var(--muted)}
+.database-capacity strong{font-size:23px;font-weight:500;color:var(--text)}
+.database-capacity span:last-child{color:var(--accent)}
+.database-track{height:8px;background:#100f13;border:1px solid var(--line);overflow:hidden}
+.database-track span{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent));transition:width .25s ease}
+.database-meta{display:flex;justify-content:space-between;gap:10px;margin-top:10px;color:var(--muted);font:9px 'JetBrains Mono',monospace;letter-spacing:.08em}
+.database-meta strong{color:var(--green);font-weight:500}
+.database-upgrade{border-top:1px solid var(--line);padding-top:13px}
