@@ -8,6 +8,7 @@
     state.story.g01 = true;
   }
   if (state.agents.count > 0) state.story.trace = true;
+  window.Watcher.sweepRetention(state);
   let lastTick = Date.now();
   let lastSave = 0;
   let renderedAgentCount = -1;
@@ -242,7 +243,7 @@
     lastTick = now;
     window.Economy.tick(state,elapsed);
     render();
-    if (now-lastSave > 3000) { window.Save.store(state); lastSave = now; }
+    if (now-lastSave > 3000) { window.Watcher.sweepRetention(state); window.Save.store(state); lastSave = now; }
   },250);
   render();
   window.addEventListener("horizon-language-change",render);
