@@ -75,6 +75,16 @@
         </div>
       </section>
 
+      <section class="panel bonuses-panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow" data-i18n="bonuses.eyebrow">SYSTEM MODIFIERS</p><h2 data-i18n="bonuses.title">Active bonuses</h2></div>
+          <button type="button" class="button button-secondary bonuses-toggle" id="bonuses-toggle" aria-expanded="true" aria-controls="bonuses-content"><span data-i18n="bonuses.hide">HIDE</span> <span aria-hidden="true">▾</span></button>
+        </div>
+        <div class="bonuses-content" id="bonuses-content">
+          <div class="bonuses-list" id="bonuses-list" aria-live="polite"></div>
+        </div>
+      </section>
+
       <section class="panel agents-panel" aria-labelledby="agents-heading">
         <div class="panel-heading"><div><p class="eyebrow" data-i18n="agents.eyebrow">AUTONOMOUS SYSTEMS</p><h2 id="agents-heading" data-i18n="agents.registry">Agent registry</h2></div><span class="tag" id="agents-total">00</span></div>
         <div class="agents-grid" id="agents-grid"><p class="agents-empty" data-i18n="agents.empty">No field agents deployed yet.</p></div>
