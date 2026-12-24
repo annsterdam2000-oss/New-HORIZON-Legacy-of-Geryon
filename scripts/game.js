@@ -9,7 +9,7 @@
   }
   if (state.agents.count > 0) state.story.trace = true;
   // Upgrade old incident saves without resetting progress or replaying completed incidents.
-  if (!state.incident.phase) {
+  if (loaded && !loaded.incident?.phase) {
     state.incident.phase = state.incident.status === "resolved" ? "resolved"
       : state.incident.status === "diagnosed" ? "identify" : "ready";
     state.incident.diagnosticStartedAt = null;
@@ -219,7 +219,6 @@
     $("incident-status").textContent = window.I18n.t("incident.status."+state.incident.status);
     $("incident-description").textContent = window.I18n.t("incident.description."+state.incident.status);
     $("incident-diagnose").hidden = state.incident.status !== "active" || state.incident.phase !== "ready";
-    $("incident-recover").hidden = true;
     renderIncidentWorkflow();
     $("g01-caption").textContent = window.I18n.language === "ru"
       ? "СТАРЫЙ СИГНАЛ. НОВОЕ НАЧАЛО."
