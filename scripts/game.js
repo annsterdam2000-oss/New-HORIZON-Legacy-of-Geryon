@@ -54,6 +54,7 @@
       puzzle.innerHTML = `<article class="archive-entry archive-message"><div class="archive-entry-head"><span>${window.I18n.t("archive.message.title")}</span><b>UNKNOWN</b></div><p class="unknown-message">${window.I18n.t("archive.message.body")}</p></article><p class="puzzle-feedback is-correct">${window.I18n.t("archive.puzzle.correct")}</p>`;
     }
   };
+  const scheduledObserverEvents = new Set();
   const startBackgroundObserver = () => {
     if (!state.server.online || !state.story.g01) return;
     if (!state.story.watcherAwake) {
@@ -62,8 +63,10 @@
     }
     // The observer stays unnamed in the player's interface during Chapter 1.
     const schedule = (flag, key, delay) => {
-      if (state.story[flag]) return;
+      if (state.story[flag] || scheduledObserverEvents.has(flag)) return;
+      scheduledObserverEvents.add(flag);
       window.setTimeout(() => {
+        scheduledObserverEvents.delete(flag);
         if (state.story[flag]) return;
         state.story[flag] = true;
         log(key);
