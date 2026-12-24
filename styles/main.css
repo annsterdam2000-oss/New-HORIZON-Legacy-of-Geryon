@@ -101,3 +101,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .database-meta{display:flex;justify-content:space-between;gap:10px;margin-top:10px;color:var(--muted);font:9px 'JetBrains Mono',monospace;letter-spacing:.08em}
 .database-meta strong{color:var(--green);font-weight:500}
 .database-upgrade{border-top:1px solid var(--line);padding-top:13px}
+
+/* First playable system incident */
+.incident-panel{margin-top:16px;border-color:#806c48}
+.incident-panel[hidden]{display:none}
+.incident-description{margin:14px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+.incident-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.g01-panel[data-state="warning"] .g01-status{color:var(--amber);border-color:#806c48}
+.g01-panel[data-state="warning"] .g01-eye{background:var(--amber);box-shadow:0 0 10px #d9b77e88}
+.g01-panel[data-state="warning"] .g01-mouth{width:15px;height:2px;background:var(--amber);border:0;opacity:.9}
