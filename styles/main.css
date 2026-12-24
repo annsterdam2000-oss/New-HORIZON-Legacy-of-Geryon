@@ -137,3 +137,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .verification-list li.is-complete{color:var(--green)}
 .incident-report strong{color:var(--green);font:10px 'JetBrains Mono',monospace;letter-spacing:.08em}
 @media(max-width:520px){.evidence-grid{grid-template-columns:1fr 1fr}.evidence-grid article{padding:9px}}
+
+/* Save backup controls */
+.save-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.save-controls .button{padding:8px 10px;font-size:9px}
+@media(max-width:520px){.save-controls{width:100%;margin-top:10px}.save-controls .button{flex:1}}
