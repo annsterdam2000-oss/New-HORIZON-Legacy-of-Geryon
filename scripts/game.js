@@ -8,6 +8,7 @@
   let renderedAgentLanguage = null;
   const $ = id => document.getElementById(id);
   const number = value => value.toLocaleString(window.I18n.locale,{minimumFractionDigits:1,maximumFractionDigits:1});
+  const precise = value => value.toLocaleString(window.I18n.locale,{minimumFractionDigits:2,maximumFractionDigits:2});
   const log = (key, vars={}) => {
     const row = document.createElement("p");
     const time = document.createElement("time");
@@ -64,7 +65,7 @@
         </div>
         <div class="agent-stats">
           <div><span>${window.I18n.t("agents.id")}</span><strong>${agent.id}</strong></div>
-          <div><span>${window.I18n.t("agents.output")}</span><strong>+${number(agent.rate)} GTK/s</strong></div>
+          <div><span>${window.I18n.t("agents.output")}</span><strong>+${precise(agent.rate)} GTK/s</strong></div>
         </div>
       </article>`;
       }).join("") : `<p class="agents-empty">${window.I18n.t("agents.empty")}</p>`;
@@ -83,7 +84,7 @@
     const entries = [];
     if (counts.recon) entries.push({type:"recon",count:counts.recon,effect:window.I18n.t("bonuses.recon.effect",{value:(counts.recon*5).toFixed(0)})});
     if (counts.infrastructure) entries.push({type:"infrastructure",count:counts.infrastructure,effect:window.I18n.t("bonuses.infrastructure.effect",{value:Math.min(counts.infrastructure*5,50)})});
-    if (counts.data) entries.push({type:"data",count:counts.data,effect:window.I18n.t("bonuses.data.effect",{value:number(counts.data*0.05)})});
+    if (counts.data) entries.push({type:"data",count:counts.data,effect:window.I18n.t("bonuses.data.effect",{value:precise(counts.data*0.05)})});
     $("bonuses-list").innerHTML = entries.length ? entries.map(item => `
       <article class="bonus-card">
         <div class="bonus-card-top"><h3>${window.I18n.t("agents.specialization."+item.type)}</h3><span class="bonus-count">${window.I18n.t("bonuses.agents",{count:item.count})}</span></div>
@@ -125,7 +126,7 @@
       const toggleButton = card.querySelector("[data-role-toggle]");
       toggleButton.innerHTML = window.I18n.t("agents.specialization."+specialization) + ' <span aria-hidden="true">▾</span>';
       const updatedAgent = window.Agents.list(state).find(item => item.id === id);
-      card.querySelector(".agent-stats strong:last-child").textContent = "+" + number(updatedAgent.rate) + " GTK/s";
+      card.querySelector(".agent-stats strong:last-child").textContent = "+" + precise(updatedAgent.rate) + " GTK/s";
       card.querySelectorAll(".agent-role-option").forEach(item => item.classList.toggle("is-selected",item === option));
       card.querySelector("[data-role-menu]").hidden = true;
       toggleButton.setAttribute("aria-expanded","false");
