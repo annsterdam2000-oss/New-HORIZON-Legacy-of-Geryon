@@ -36,6 +36,10 @@
     $("upgrade-level").textContent = window.I18n.t("upgrade.meta",{level:state.server.level,cost:upgradeCost});
     $("upgrade-button").disabled = !online || state.tokens < upgradeCost;
     const agentList = window.Agents.list(state);
+    const g01State = !online ? "dormant" : agentList.length ? "working" : "online";
+    $("g01-panel").dataset.state = g01State;
+    $("g01-status").textContent = window.I18n.t("g01.status."+g01State);
+    $("g01-message").textContent = window.I18n.t("g01.message."+g01State);
     $("agents-total").textContent = String(agentList.length).padStart(2,"0");
     if (agentList.length !== renderedAgentCount) {
       renderedAgentCount = agentList.length;
