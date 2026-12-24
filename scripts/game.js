@@ -5,6 +5,7 @@
   let lastTick = Date.now();
   let lastSave = 0;
   let renderedAgentCount = -1;
+  let renderedAgentLanguage = null;
   const $ = id => document.getElementById(id);
   const number = value => value.toLocaleString(window.I18n.locale,{minimumFractionDigits:1,maximumFractionDigits:1});
   const log = (key, vars={}) => {
@@ -44,8 +45,9 @@
       ? "СТАРЫЙ СИГНАЛ. НОВОЕ НАЧАЛО."
       : "AN OLD SIGNAL. A NEW BEGINNING.";
     $("agents-total").textContent = String(agentList.length).padStart(2,"0");
-    if (agentList.length !== renderedAgentCount) {
+    if (agentList.length !== renderedAgentCount || window.I18n.language !== renderedAgentLanguage) {
       renderedAgentCount = agentList.length;
+      renderedAgentLanguage = window.I18n.language;
       $("agents-grid").innerHTML = agentList.length ? agentList.map(agent => {
       const options = window.Agents.specializations.map(type =>
         `<button type="button" class="agent-role-option ${agent.type === type ? "is-selected" : ""}" data-specialization="${type}">${window.I18n.t("agents.specialization."+type)}</button>`
