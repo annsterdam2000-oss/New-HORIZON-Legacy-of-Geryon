@@ -20,7 +20,7 @@
       "log.signal":"Signal detected. Awaiting operator input.","log.restored":"Geryon-01 is online. Power core stabilized.",
       "log.upgraded":"Primary power core upgraded to level {level}.","log.deployed":"Agent G-01 deployed. Autonomous production increased.",
       "log.loaded":"Local recovery state restored.","log.cleared":"Local recovery state cleared.",
-      "log.time":"en-GB","locale":"en-US"
+      "upgrade.meta":"LEVEL {level} · COST {cost} GTK","agent.meta":"{count} DEPLOYED · COST {cost} GTK","log.time":"en-GB","locale":"en-US"
     },
     ru: {
       "connection":"ЛОКАЛЬНЫЙ УЗЕЛ","intro.eyebrow":"ИНИЦИАТИВА ВОССТАНОВЛЕНИЯ GERYON / 001",
@@ -41,7 +41,7 @@
       "log.signal":"Обнаружен сигнал. Ожидание команды оператора.","log.restored":"Geryon-01 в сети. Энергетическое ядро стабилизировано.",
       "log.upgraded":"Основное энергетическое ядро улучшено до уровня {level}.","log.deployed":"Агент G-01 развёрнут. Автономная выработка увеличена.",
       "log.loaded":"Локальное состояние восстановления загружено.","log.cleared":"Локальное состояние восстановления сброшено.",
-      "log.time":"ru-RU","locale":"ru-RU"
+      "upgrade.meta":"УРОВЕНЬ {level} · ЦЕНА {cost} GTK","agent.meta":"РАЗВЁРНУТО: {count} · ЦЕНА {cost} GTK","log.time":"ru-RU","locale":"ru-RU"
     }
   };
   let language = localStorage.getItem("horizon-language") || "en";
