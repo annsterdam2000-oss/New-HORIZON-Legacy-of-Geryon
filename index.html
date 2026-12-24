@@ -72,6 +72,13 @@
               <button class="button button-secondary" id="agent-button" disabled data-i18n="agent.button">DEPLOY</button>
             </div>
           </article>
+          <article class="panel database-panel">
+            <div class="panel-heading"><div><p class="eyebrow" data-i18n="database.eyebrow">DATA INFRASTRUCTURE</p><h2 data-i18n="database.title">Data storage</h2></div><span class="tag" id="database-level">LV 0</span></div>
+            <div class="database-capacity"><strong id="database-used">0.0 GB</strong><span>/</span><span id="database-capacity">100 GB</span></div>
+            <div class="database-track" role="progressbar" id="database-progress" aria-label="Database capacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="database-fill"></span></div>
+            <div class="database-meta"><span data-i18n="database.rate.label">DATA INTAKE</span><strong id="database-rate">0.08 GB/s</strong></div>
+            <div class="upgrade-row database-upgrade"><div><strong data-i18n="database.upgrade.name">Expand storage array</strong><p data-i18n="database.upgrade.desc">Increase available data capacity.</p><small id="database-cost">COST 50 GTK</small></div><button class="button button-secondary" id="database-upgrade-button" disabled data-i18n="database.upgrade.button">EXPAND</button></div>
+          </article>
         </div>
       </section>
 
@@ -131,6 +138,7 @@
   <script src="scripts/economy.js"></script>
   <script src="scripts/servers.js"></script>
   <script src="scripts/agents.js"></script>
+  <script src="scripts/database.js"></script>
   <script src="scripts/watcher.js"></script>
   <script src="scripts/save.js"></script>
   <script src="scripts/i18n.js"></script>
