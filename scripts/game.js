@@ -1,7 +1,7 @@
 (() => {
-  const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0}});
+  const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}}});
   const loaded = window.Save.load();
-  const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents}} : freshState();
+  const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents,assignments:{...(loaded.agents?.assignments || {})}}} : freshState();
   let lastTick = Date.now();
   let lastSave = 0;
   const $ = id => document.getElementById(id);
@@ -34,17 +34,22 @@
     $("upgrade-button").disabled = !online || state.tokens < upgradeCost;
     const agentList = window.Agents.list(state);
     $("agents-total").textContent = String(agentList.length).padStart(2,"0");
-    $("agents-grid").innerHTML = agentList.length ? agentList.map(agent => `
+    $("agents-grid").innerHTML = agentList.length ? agentList.map(agent => {
+      const options = window.Agents.specializations.map(type =>
+        `<option value="${type}" ${agent.type === type ? "selected" : ""}>${window.I18n.t("agents.specialization."+type)}</option>`
+      ).join("");
+      return `
       <article class="agent-card">
         <div class="agent-card-top"><span class="agent-indicator"></span><span class="agent-state">${window.I18n.t("agents.status")}</span></div>
         <div class="agent-avatar" aria-hidden="true">G</div>
         <h3>${agent.id}</h3>
-        <p class="agent-type">${window.I18n.t("agents.type")}</p>
+        <div class="agent-role"><label for="role-${agent.id}">${window.I18n.t("agents.type")}</label><select id="role-${agent.id}" class="agent-specialization" data-agent-id="${agent.id}">${options}</select></div>
         <div class="agent-stats">
           <div><span>${window.I18n.t("agents.id")}</span><strong>${agent.id}</strong></div>
           <div><span>${window.I18n.t("agents.output")}</span><strong>+${number(agent.rate)} GTK/s</strong></div>
         </div>
-      </article>`).join("") : `<p class="agents-empty">${window.I18n.t("agents.empty")}</p>`;
+      </article>`;
+    }).join("") : `<p class="agents-empty">${window.I18n.t("agents.empty")}</p>`;
     const agentCost = window.Economy.agentCost(state);
     $("agent-count").textContent = window.I18n.t("agent.meta",{count:state.agents.count,cost:agentCost});
     $("agent-button").disabled = !online || state.tokens < agentCost;
@@ -57,6 +62,16 @@
   });
   $("agent-button").addEventListener("click",() => {
     if (window.Agents.deploy(state)) { log("log.deployed"); render(); window.Save.store(state); }
+  });
+  $("agents-grid").addEventListener("change",event => {
+    const select = event.target.closest("select[data-agent-id]");
+    if (!select) return;
+    const id = select.dataset.agentId;
+    if (window.Agents.assign(state,id,select.value)) {
+      log("log.specialized",{id,role:window.I18n.t("agents.specialization."+select.value)});
+      window.Save.store(state);
+      render();
+    }
   });
   if (loaded) log("log.loaded");
   window.setInterval(() => {
