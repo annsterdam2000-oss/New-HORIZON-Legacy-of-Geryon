@@ -61,3 +61,26 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .brand-mark{box-shadow:inset 0 0 16px rgba(217,183,126,.06),0 0 18px rgba(217,183,126,.04)}
 .g01-device{box-shadow:inset 0 0 20px #0008,0 8px 26px #0005,0 0 24px rgba(217,183,126,.05)}
 @media(prefers-reduced-motion:no-preference){.g01-panel[data-state="working"] .g01-device{animation:g01-signal 4s ease-in-out infinite}@keyframes g01-signal{50%{box-shadow:inset 0 0 20px #0008,0 8px 26px #0005,0 0 30px rgba(217,183,126,.14)}}}
+
+/* Chapter 1 — recovered archive */
+.archive-panel{margin-top:16px}
+.archive-intro{margin:14px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+.archive-entries{display:grid;gap:10px;margin-top:14px}
+.archive-entry{min-width:0;border:1px solid var(--line);background:rgba(17,16,20,.48);padding:14px}
+.archive-entry.is-locked{opacity:.55}
+.archive-entry-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font:10px 'JetBrains Mono',monospace;color:var(--text)}
+.archive-entry-head b{font-size:8px;letter-spacing:.1em;color:var(--green);white-space:nowrap}
+.archive-entry.is-locked .archive-entry-head b{color:var(--muted)}
+.archive-entry pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0;color:#c3bdc9;font:10px/1.8 'JetBrains Mono',monospace}
+.archive-entry>p{margin:10px 0 0;color:var(--muted);font-size:10px}
+.archive-puzzle{margin-top:14px;padding:16px;border:1px solid #66563f;background:rgba(40,35,27,.35)}
+.archive-puzzle[hidden]{display:none}
+.archive-puzzle h3{margin:0 0 13px;font-size:13px;line-height:1.5}
+.puzzle-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.puzzle-options button{min-height:42px;padding:9px;background:#282330;border:1px solid var(--line);color:var(--text);font:10px 'JetBrains Mono',monospace;cursor:pointer}
+.puzzle-options button:hover,.puzzle-options button:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.puzzle-feedback{margin:12px 0 0;color:var(--amber);font-size:11px;line-height:1.5}
+.puzzle-feedback.is-correct{color:var(--green)}
+.archive-message{border-color:#806c48}
+.unknown-message{margin:14px 0 2px;color:var(--accent);font:18px 'JetBrains Mono',monospace;letter-spacing:.02em}
+@media(max-width:560px){.puzzle-options{grid-template-columns:1fr}.archive-entry-head{align-items:flex-start}}
