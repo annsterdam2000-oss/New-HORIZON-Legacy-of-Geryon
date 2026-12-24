@@ -39,14 +39,18 @@
       renderedAgentCount = agentList.length;
       $("agents-grid").innerHTML = agentList.length ? agentList.map(agent => {
       const options = window.Agents.specializations.map(type =>
-        `<option value="${type}" ${agent.type === type ? "selected" : ""}>${window.I18n.t("agents.specialization."+type)}</option>`
+        `<button type="button" class="agent-role-option ${agent.type === type ? "is-selected" : ""}" data-specialization="${type}">${window.I18n.t("agents.specialization."+type)}</button>`
       ).join("");
       return `
       <article class="agent-card">
         <div class="agent-card-top"><span class="agent-indicator"></span><span class="agent-state">${window.I18n.t("agents.status")}</span></div>
         <div class="agent-avatar" aria-hidden="true">G</div>
         <h3>${agent.id}</h3>
-        <div class="agent-role"><label for="role-${agent.id}">${window.I18n.t("agents.type")}</label><select id="role-${agent.id}" class="agent-specialization" data-agent-id="${agent.id}">${options}</select></div>
+        <div class="agent-role">
+          <label>${window.I18n.t("agents.type")}</label>
+          <button type="button" class="agent-specialization" data-role-toggle aria-expanded="false">${window.I18n.t("agents.specialization."+agent.type)} <span aria-hidden="true">▾</span></button>
+          <div class="agent-role-menu" data-role-menu hidden>${options}</div>
+        </div>
         <div class="agent-stats">
           <div><span>${window.I18n.t("agents.id")}</span><strong>${agent.id}</strong></div>
           <div><span>${window.I18n.t("agents.output")}</span><strong>+${number(agent.rate)} GTK/s</strong></div>
@@ -67,14 +71,41 @@
   $("agent-button").addEventListener("click",() => {
     if (window.Agents.deploy(state)) { log("log.deployed"); render(); window.Save.store(state); }
   });
-  $("agents-grid").addEventListener("change",event => {
-    const select = event.target.closest("select[data-agent-id]");
-    if (!select) return;
-    const id = select.dataset.agentId;
-    if (window.Agents.assign(state,id,select.value)) {
-      log("log.specialized",{id,role:window.I18n.t("agents.specialization."+select.value)});
+  $("agents-grid").addEventListener("click",event => {
+    const toggle = event.target.closest("[data-role-toggle]");
+    if (toggle) {
+      const menu = toggle.parentElement.querySelector("[data-role-menu]");
+      const opening = menu.hidden;
+      $("agents-grid").querySelectorAll("[data-role-menu]").forEach(item => { item.hidden = true; });
+      $("agents-grid").querySelectorAll("[data-role-toggle]").forEach(item => item.setAttribute("aria-expanded","false"));
+      menu.hidden = !opening;
+      toggle.setAttribute("aria-expanded",String(opening));
+      return;
+    }
+    const option = event.target.closest("[data-specialization]");
+    if (!option) return;
+    const card = option.closest(".agent-card");
+    const id = card.querySelector(".agent-role-menu").parentElement.querySelector("[data-role-toggle]").closest(".agent-card").querySelector("h3").textContent;
+    const specialization = option.dataset.specialization;
+    if (window.Agents.assign(state,id,specialization)) {
+      const toggleButton = card.querySelector("[data-role-toggle]");
+      toggleButton.innerHTML = window.I18n.t("agents.specialization."+specialization) + ' <span aria-hidden="true">▾</span>';
+      card.querySelectorAll(".agent-role-option").forEach(item => item.classList.toggle("is-selected",item === option));
+      card.querySelector("[data-role-menu]").hidden = true;
+      toggleButton.setAttribute("aria-expanded","false");
+      log("log.specialized",{id,role:window.I18n.t("agents.specialization."+specialization)});
       window.Save.store(state);
     }
+  });
+  document.addEventListener("click",event => {
+    if (event.target.closest(".agent-role")) return;
+    $("agents-grid").querySelectorAll("[data-role-menu]").forEach(item => { item.hidden = true; });
+    $("agents-grid").querySelectorAll("[data-role-toggle]").forEach(item => item.setAttribute("aria-expanded","false"));
+  });
+  document.addEventListener("keydown",event => {
+    if (event.key !== "Escape") return;
+    $("agents-grid").querySelectorAll("[data-role-menu]").forEach(item => { item.hidden = true; });
+    $("agents-grid").querySelectorAll("[data-role-toggle]").forEach(item => item.setAttribute("aria-expanded","false"));
   });
   if (loaded) log("log.loaded");
   window.setInterval(() => {
