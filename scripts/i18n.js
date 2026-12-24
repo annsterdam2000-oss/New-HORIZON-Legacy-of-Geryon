@@ -56,7 +56,7 @@
       "upgrade.meta":"УРОВЕНЬ {level} · ЦЕНА {cost} GTK","agent.meta":"РАЗВЁРНУТО: {count} · ЦЕНА {cost} GTK","log.time":"ru-RU","locale":"ru-RU"
     }
   };
-  let language = localStorage.getItem("horizon-language") || "en";
+  let language = localStorage.getItem("horizon-language") || "ru";
   if (!dictionaries[language]) language = "en";
   const t = (key, vars={}) => {
     let value = dictionaries[language][key] || dictionaries.en[key] || key;
