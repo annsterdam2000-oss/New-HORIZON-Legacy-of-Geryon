@@ -42,7 +42,7 @@
       "log.background.wake":"Background activity detected. Process identifier unavailable.","log.background.session":"New operator session recorded.","log.background.forwarded":"System event forwarded through a closed channel.","log.archive.denied":"Archive request denied. Required access level not met.",
       "log.upgraded":"Primary power core upgraded to level {level}.","log.deployed":"Agent {id} deployed. Autonomous production increased.",
       "log.specialized":"{id} specialization changed to {role}.",
-      "log.loaded":"Local recovery state restored.","log.cleared":"Local recovery state cleared.",
+      "log.loaded":"Local recovery state restored.","log.cleared":"Local recovery state cleared.","save.export":"EXPORT SAVE","save.import":"IMPORT SAVE","log.save.recovered":"Primary save was invalid. Progress restored from the local backup.","log.save.unrecoverable":"Save data could not be validated. Original data was preserved; automatic saving is paused.","log.save.exportFailed":"No valid save or backup is available to export.","log.save.importInvalid":"Import rejected: this file is not a valid New HORIZON save.","log.save.importFailed":"Could not import the selected save file.",
       "upgrade.meta":"LEVEL {level} · COST {cost} GTK","agent.meta":"{count} DEPLOYED · COST {cost} GTK","log.time":"en-GB","locale":"en-US"
     },
     ru: {
@@ -86,7 +86,7 @@
       "log.background.wake":"Обнаружена фоновая активность. Идентификатор процесса отсутствует.","log.background.session":"Новая сессия оператора зафиксирована.","log.background.forwarded":"Служебное событие передано по закрытому каналу.","log.archive.denied":"Запрос отклонён. Недостаточный уровень доступа.",
       "log.upgraded":"Основное энергетическое ядро улучшено до уровня {level}.","log.deployed":"Агент {id} развёрнут. Автономная выработка увеличена.",
       "log.specialized":"Специализация {id} изменена: {role}.",
-      "log.loaded":"Локальное состояние восстановления загружено.","log.cleared":"Локальное состояние восстановления сброшено.",
+      "log.loaded":"Локальное состояние восстановления загружено.","log.cleared":"Локальное состояние восстановления сброшено.","save.export":"ЭКСПОРТ СОХРАНЕНИЯ","save.import":"ИМПОРТ СОХРАНЕНИЯ","log.save.recovered":"Основное сохранение повреждено. Прогресс восстановлен из локальной резервной копии.","log.save.unrecoverable":"Не удалось проверить сохранение. Исходные данные сохранены; автосохранение приостановлено.","log.save.exportFailed":"Нет корректного сохранения или резервной копии для экспорта.","log.save.importInvalid":"Импорт отклонён: файл не является корректным сохранением New HORIZON.","log.save.importFailed":"Не удалось импортировать выбранное сохранение.",
       "upgrade.meta":"УРОВЕНЬ {level} · ЦЕНА {cost} GTK","agent.meta":"РАЗВЁРНУТО: {count} · ЦЕНА {cost} GTK","log.time":"ru-RU","locale":"ru-RU"
     }
   };
