@@ -124,6 +124,8 @@
     if (window.Agents.assign(state,id,specialization)) {
       const toggleButton = card.querySelector("[data-role-toggle]");
       toggleButton.innerHTML = window.I18n.t("agents.specialization."+specialization) + ' <span aria-hidden="true">▾</span>';
+      const updatedAgent = window.Agents.list(state).find(item => item.id === id);
+      card.querySelector(".agent-stats strong:last-child").textContent = "+" + number(updatedAgent.rate) + " GTK/s";
       card.querySelectorAll(".agent-role-option").forEach(item => item.classList.toggle("is-selected",item === option));
       card.querySelector("[data-role-menu]").hidden = true;
       toggleButton.setAttribute("aria-expanded","false");
