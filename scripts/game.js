@@ -5,13 +5,13 @@
   let lastTick = Date.now();
   let lastSave = 0;
   const $ = id => document.getElementById(id);
-  const number = value => value.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1});
-  const log = message => {
+  const number = value => value.toLocaleString(window.I18n.locale,{minimumFractionDigits:1,maximumFractionDigits:1});
+  const log = (key, vars={}) => {
     const row = document.createElement("p");
     const time = document.createElement("time");
     const text = document.createElement("span");
-    time.textContent = new Date().toLocaleTimeString("en-GB",{hour12:false});
-    text.textContent = message;
+    time.textContent = new Date().toLocaleTimeString(window.I18n.locale,{hour12:false});
+    text.textContent = window.I18n.t(key,vars);
     row.append(time,text);
     $("log").prepend(row);
     while ($("log").children.length > 12) $("log").lastElementChild.remove();
@@ -22,30 +22,30 @@
     $("tokens").textContent = number(state.tokens);
     $("output").textContent = number(rate) + " GTK/s";
     $("production").innerHTML = number(rate) + ' <small>GTK / SEC</small>';
-    $("condition").textContent = online ? "Operational" : "Unresponsive";
+    $("condition").textContent = window.I18n.t(online ? "node.condition.online" : "node.condition.offline");
     $("server-status").classList.toggle("online",online);
-    $("server-status").innerHTML = "<i></i> " + (online ? "ONLINE" : "OFFLINE");
+    $("server-status").innerHTML = "<i></i> " + window.I18n.t(online ? "node.status.online" : "node.status.offline");
     document.querySelector(".server-visual").classList.toggle("active",online);
     $("restore-button").disabled = online;
-    $("restore-button").textContent = online ? "NODE INITIALIZED" : "INITIALIZE RECOVERY";
-    $("server-hint").textContent = online ? "Primary node restored. The network can grow again." : "A manual recovery sequence is required to bring this node online.";
+    $("restore-button").textContent = window.I18n.t(online ? "node.initialized" : "node.restore");
+    $("server-hint").textContent = window.I18n.t(online ? "node.hint.online" : "node.hint.offline");
     const upgradeCost = window.Economy.upgradeCost(state);
-    $("upgrade-level").textContent = "LEVEL " + state.server.level + " · COST " + upgradeCost + " GTK";
+    $("upgrade-level").textContent = window.I18n.t("upgrade.meta",{level:state.server.level,cost:upgradeCost});
     $("upgrade-button").disabled = !online || state.tokens < upgradeCost;
     const agentCost = window.Economy.agentCost(state);
-    $("agent-count").textContent = state.agents.count + " DEPLOYED · COST " + agentCost + " GTK";
+    $("agent-count").textContent = window.I18n.t("agent.meta",{count:state.agents.count,cost:agentCost});
     $("agent-button").disabled = !online || state.tokens < agentCost;
   };
   $("restore-button").addEventListener("click",() => {
-    if (window.Servers.restore(state)) { log("Geryon-01 is online. Power core stabilized."); render(); window.Save.store(state); }
+    if (window.Servers.restore(state)) { log("log.restored"); render(); window.Save.store(state); }
   });
   $("upgrade-button").addEventListener("click",() => {
-    if (window.Servers.upgrade(state)) { log("Primary power core upgraded to level " + state.server.level + "."); render(); window.Save.store(state); }
+    if (window.Servers.upgrade(state)) { log("log.upgraded",{level:state.server.level}); render(); window.Save.store(state); }
   });
   $("agent-button").addEventListener("click",() => {
-    if (window.Agents.deploy(state)) { log("Agent G-01 deployed. Autonomous production increased."); render(); window.Save.store(state); }
+    if (window.Agents.deploy(state)) { log("log.deployed"); render(); window.Save.store(state); }
   });
-  if (loaded) log("Local recovery state restored.");
+  if (loaded) log("log.loaded");
   window.setInterval(() => {
     const now = Date.now();
     const elapsed = Math.min((now-lastTick)/1000,10);
@@ -55,5 +55,5 @@
     if (now-lastSave > 3000) { window.Save.store(state); lastSave = now; }
   },250);
   render();
-  window.Game = {state, reset() { Object.assign(state,freshState()); window.Save.clear(); log("Local recovery state cleared."); render(); }};
+  window.Game = {state, reset() { Object.assign(state,freshState()); window.Save.clear(); log("log.cleared"); render(); }};
 })();
