@@ -1,5 +1,5 @@
 (() => {
-  const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}},story:{boot:false,g01:false,trace:false,puzzleSolved:false,watcherAwake:false,watcherWakeLogged:false,watcherSessionLogged:false,watcherForwarded:false}});
+  const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}},story:{boot:false,g01:false,trace:false,puzzleSolved:false,watcherAccessAttempted:false,watcherAwake:false,watcherWakeLogged:false,watcherSessionLogged:false,watcherForwarded:false}});
   const loaded = window.Save.load();
   const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents,assignments:{...(loaded.agents?.assignments || {})}},story:{...freshState().story,...loaded.story}} : freshState();
   // Migrate existing saves without resetting progress: infer chapter unlocks from current game state.
@@ -164,6 +164,24 @@
   });
   $("agent-button").addEventListener("click",() => {
     if (window.Agents.deploy(state)) { const deployed = window.Agents.list(state).at(-1); if (!state.story.trace) state.story.trace=true; log("log.deployed",{id:deployed.id}); render(); window.Save.store(state); }
+  });
+  $("archive-entries").addEventListener("click",event => {
+    const request = event.target.closest("[data-watcher-action]");
+    if (!request || state.story.watcherAccessAttempted) return;
+    const result = window.Watcher.observe(state,{
+      type:request.dataset.watcherAction,
+      actor:"operator",
+      target:"archive.fragment.03",
+      note:"Оператор запросил закрытый архивный фрагмент до выполнения условия доступа."
+    });
+    state.story.watcherAccessAttempted = true;
+    log("log.archive.denied");
+    if (result.reported) {
+      // The report is routed internally to the digital Nyx queue.
+      state.story.lastWatcherIncident = result.incidentId;
+    }
+    render();
+    window.Save.store(state);
   });
   $("archive-puzzle").addEventListener("click",event => {
     const answer = event.target.closest("[data-archive-answer]");
