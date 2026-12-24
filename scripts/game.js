@@ -21,7 +21,7 @@
     const online = state.server.online;
     const rate = window.Economy.getRate(state);
     const bonusesExpanded = $("bonuses-toggle").getAttribute("aria-expanded") === "true";
-    $("bonuses-toggle").querySelector("[data-i18n]").textContent = window.I18n.t(bonusesExpanded ? "bonuses.hide" : "bonuses.show");
+    $("bonuses-toggle").querySelector("[data-bonus-label]").textContent = window.I18n.t(bonusesExpanded ? "bonuses.hide" : "bonuses.show");
     $("tokens").textContent = number(state.tokens);
     $("output").textContent = number(rate) + " GTK/s";
     $("production").innerHTML = number(rate) + ' <small>GTK / SEC</small>';
@@ -85,7 +85,7 @@
     const expanded = $("bonuses-toggle").getAttribute("aria-expanded")==="true";
     $("bonuses-toggle").setAttribute("aria-expanded",String(!expanded));
     $("bonuses-content").hidden = expanded;
-    $("bonuses-toggle").querySelector("[data-i18n]").textContent = window.I18n.t(expanded ? "bonuses.show" : "bonuses.hide");
+    $("bonuses-toggle").querySelector("[data-bonus-label]").textContent = window.I18n.t(expanded ? "bonuses.show" : "bonuses.hide");
   });
   $("restore-button").addEventListener("click",() => {
     if (window.Servers.restore(state)) { log("log.restored"); render(); window.Save.store(state); }
