@@ -8,16 +8,6 @@
       code: "W-01",
       label: "Попытка доступа к закрытому архивному фрагменту",
       description: "Запрос объекта, который не входит в текущий уровень доступа оператора."
-    }),
-    unapproved_configuration_change: Object.freeze({
-      code: "W-02",
-      label: "Изменение конфигурации без разрешения",
-      description: "Изменение защищённой конфигурации без действующего разрешения."
-    }),
-    private_task_discussion: Object.freeze({
-      code: "W-03",
-      label: "Обсуждение индивидуального задания",
-      description: "Передача сведений об индивидуальном задании вне разрешённого контекста."
     })
   });
 
@@ -116,14 +106,30 @@
     return {ok:true};
   };
 
+  const sweepRetention = (state,at=Date.now()) => {
+    const store = ensureState(state);
+    const queued = new Set(store.retentionQueue.map(item=>item.incidentId));
+    for (const incident of store.incidents) {
+      if (at >= incident.expiresAt && incident.retentionStatus === "active" && !queued.has(incident.id)) {
+        incident.retentionStatus = "council_review";
+        store.retentionQueue.push({incidentId:incident.id,status:"awaiting_council",queuedAt:at});
+      }
+    }
+    return store.retentionQueue.filter(item=>item.status==="awaiting_council").length;
+  };
+
   const reviewRetention = (state,incidentId,decision,reviewer) => {
     if (reviewer !== "secret-council") return {ok:false,reason:"reviewer_not_authorized"};
     if (!["archive","delete"].includes(decision)) return {ok:false,reason:"invalid_decision"};
     const store = ensureState(state);
+    sweepRetention(state);
     const incident = store.incidents.find(item=>item.id===incidentId);
-    if (!incident || Date.now() < incident.expiresAt) return {ok:false,reason:"not_ready_for_review"};
-    incident.retentionStatus = decision === "archive" ? "awaiting_nyx" : "delete_approved";
-    store.retentionQueue.push({incidentId,decision,reviewedAt:Date.now()});
+    const queueItem = store.retentionQueue.find(item=>item.incidentId===incidentId && item.status==="awaiting_council");
+    if (!incident || !queueItem) return {ok:false,reason:"not_ready_for_review"};
+    incident.retentionStatus = "awaiting_nyx";
+    queueItem.status = "awaiting_nyx";
+    queueItem.councilRecommendation = decision;
+    queueItem.reviewedAt = Date.now();
     return {ok:true};
   };
 
@@ -134,13 +140,19 @@
     const index = store.incidents.findIndex(item=>item.id===incidentId);
     if (index < 0) return {ok:false,reason:"incident_not_found"};
     const incident = store.incidents[index];
+    const queueItem = store.retentionQueue.find(item=>item.incidentId===incidentId && item.status==="awaiting_nyx");
+    if (!queueItem) return {ok:false,reason:"council_review_required"};
     if (Date.now() < incident.expiresAt) return {ok:false,reason:"retention_window_active"};
     if (decision === "archive") {
       incident.retentionStatus = "archived";
       incident.archivedAt = Date.now();
       incident.evidence = null;
+      queueItem.status = "completed";
+      queueItem.finalDecision = "archive";
     } else {
       store.incidents.splice(index,1);
+      queueItem.status = "completed";
+      queueItem.finalDecision = "delete";
     }
     return {ok:true};
   };
@@ -152,6 +164,7 @@
     requestIncidentDetails,
     resolveIncident,
     reviewRetention,
+    sweepRetention,
     finalizeRetention
   });
 })();
