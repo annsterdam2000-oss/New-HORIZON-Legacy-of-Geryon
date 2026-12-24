@@ -1,0 +1,69 @@
+(() => {
+  "use strict";
+  const dictionaries = {
+    en: {
+      "connection":"LOCAL INSTANCE","intro.eyebrow":"GERYON RECOVERY INITIATIVE / 001",
+      "intro.title":"Something is still <em>running.</em>",
+      "intro.lead":"The network went dark. One server is responding to your signal. It is not much, but it is a beginning.",
+      "node.eyebrow":"PRIMARY NODE","node.status.offline":"OFFLINE","node.status.online":"ONLINE",
+      "node.condition":"NODE CONDITION","node.production":"PRODUCTION","node.condition.offline":"Unresponsive","node.condition.online":"Operational",
+      "node.restore":"INITIALIZE RECOVERY","node.initialized":"NODE INITIALIZED",
+      "node.hint.offline":"A manual recovery sequence is required to bring this node online.",
+      "node.hint.online":"Primary node restored. The network can grow again.",
+      "resource.eyebrow":"AVAILABLE RESOURCE","resource.name":"GERYON TOKENS","resource.output":"Network output",
+      "infra.eyebrow":"INFRASTRUCTURE","infra.title":"Node upgrades","upgrade.name":"Reinforced power core",
+      "upgrade.desc":"Increase primary node output by 50%.","upgrade.button":"UPGRADE",
+      "agents.eyebrow":"AUTONOMOUS SYSTEMS","agents.title":"Field agents","agent.name":"Deploy agent G-01",
+      "agent.desc":"A basic process that supports token generation.","agent.button":"DEPLOY",
+      "log.eyebrow":"SYSTEM OUTPUT","log.title":"Recovery log","log.live":"LIVE",
+      "footer.left":"GERILS / NEW HORIZON INITIATIVE","footer.right":"ALL SYSTEMS ARE EXPERIMENTAL",
+      "log.signal":"Signal detected. Awaiting operator input.","log.restored":"Geryon-01 is online. Power core stabilized.",
+      "log.upgraded":"Primary power core upgraded to level {level}.","log.deployed":"Agent G-01 deployed. Autonomous production increased.",
+      "log.loaded":"Local recovery state restored.","log.cleared":"Local recovery state cleared.",
+      "log.time":"en-GB","locale":"en-US"
+    },
+    ru: {
+      "connection":"ЛОКАЛЬНЫЙ УЗЕЛ","intro.eyebrow":"ИНИЦИАТИВА ВОССТАНОВЛЕНИЯ GERYON / 001",
+      "intro.title":"Что-то всё ещё <em>работает.</em>",
+      "intro.lead":"Сеть погрузилась во тьму. Один сервер ответил на твой сигнал. Немного, но это начало.",
+      "node.eyebrow":"ОСНОВНОЙ УЗЕЛ","node.status.offline":"ОФЛАЙН","node.status.online":"В СЕТИ",
+      "node.condition":"СОСТОЯНИЕ УЗЛА","node.production":"ПРОИЗВОДСТВО","node.condition.offline":"Не отвечает","node.condition.online":"Работает",
+      "node.restore":"НАЧАТЬ ВОССТАНОВЛЕНИЕ","node.initialized":"УЗЕЛ ЗАПУЩЕН",
+      "node.hint.offline":"Для запуска узла требуется ручная последовательность восстановления.",
+      "node.hint.online":"Основной узел восстановлен. Сеть снова может расти.",
+      "resource.eyebrow":"ДОСТУПНЫЙ РЕСУРС","resource.name":"ТОКЕНЫ GERYON","resource.output":"Выработка сети",
+      "infra.eyebrow":"ИНФРАСТРУКТУРА","infra.title":"Улучшения узла","upgrade.name":"Усиленное энергетическое ядро",
+      "upgrade.desc":"Увеличивает выработку основного узла на 50%.","upgrade.button":"УЛУЧШИТЬ",
+      "agents.eyebrow":"АВТОНОМНЫЕ СИСТЕМЫ","agents.title":"Полевые агенты","agent.name":"Развернуть агента G-01",
+      "agent.desc":"Базовый процесс, поддерживающий генерацию токенов.","agent.button":"РАЗВЕРНУТЬ",
+      "log.eyebrow":"СИСТЕМНЫЙ ВЫВОД","log.title":"Журнал восстановления","log.live":"В ЭФИРЕ",
+      "footer.left":"GERILS / ИНИЦИАТИВА NEW HORIZON","footer.right":"ВСЕ СИСТЕМЫ ЭКСПЕРИМЕНТАЛЬНЫЕ",
+      "log.signal":"Обнаружен сигнал. Ожидание команды оператора.","log.restored":"Geryon-01 в сети. Энергетическое ядро стабилизировано.",
+      "log.upgraded":"Основное энергетическое ядро улучшено до уровня {level}.","log.deployed":"Агент G-01 развёрнут. Автономная выработка увеличена.",
+      "log.loaded":"Локальное состояние восстановления загружено.","log.cleared":"Локальное состояние восстановления сброшено.",
+      "log.time":"ru-RU","locale":"ru-RU"
+    }
+  };
+  let language = localStorage.getItem("horizon-language") || "en";
+  if (!dictionaries[language]) language = "en";
+  const t = (key, vars={}) => {
+    let value = dictionaries[language][key] || dictionaries.en[key] || key;
+    for (const [name,replacement] of Object.entries(vars)) value=value.replaceAll("{"+name+"}",String(replacement));
+    return value;
+  };
+  const apply = () => {
+    document.documentElement.lang = language;
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML=t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(el => el.setAttribute("aria-label",t(el.dataset.i18nAria)));
+    const select=document.getElementById("language-select");
+    if(select) select.value=language;
+    window.dispatchEvent(new CustomEvent("horizon-language-change",{detail:{language}}));
+  };
+  const setLanguage = next => {
+    if (!dictionaries[next]) return;
+    language=next; localStorage.setItem("horizon-language",language); apply();
+  };
+  window.I18n={t,setLanguage,get language(){return language;},get locale(){return t("locale");}};
+  document.addEventListener("DOMContentLoaded",apply);
+  apply();
+})();
