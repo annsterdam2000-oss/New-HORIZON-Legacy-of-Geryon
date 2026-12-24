@@ -19,76 +19,77 @@
         <span><strong>NEW HORIZON</strong><small>LEGACY OF GERYON</small></span>
       </a>
       <div class="topbar-right">
-        <span class="connection"><i></i> LOCAL INSTANCE</span>
+        <label class="language-control"><span class="sr-only">Language</span><select id="language-select" aria-label="Language"><option value="en">EN</option><option value="ru">RU</option></select></label><span class="connection"><i></i> <span data-i18n="connection">LOCAL INSTANCE</span></span>
         <span class="version">BUILD 0.1.0</span>
       </div>
     </header>
 
     <main>
       <section class="intro">
-        <p class="eyebrow">GERYON RECOVERY INITIATIVE / 001</p>
-        <h1>Something is still <em>running.</em></h1>
-        <p class="lead">The network went dark. One server is responding to your signal. It is not much, but it is a beginning.</p>
+        <p class="eyebrow" data-i18n="intro.eyebrow">GERYON RECOVERY INITIATIVE / 001</p>
+        <h1 data-i18n="intro.title">Something is still <em>running.</em></h1>
+        <p class="lead" data-i18n="intro.lead">The network went dark. One server is responding to your signal. It is not much, but it is a beginning.</p>
       </section>
 
       <section class="dashboard">
         <article class="panel server-panel">
           <div class="panel-heading">
-            <div><p class="eyebrow">PRIMARY NODE</p><h2>GERYON-01</h2></div>
-            <span class="status" id="server-status"><i></i> OFFLINE</span>
+            <div><p class="eyebrow" data-i18n="node.eyebrow">PRIMARY NODE</p><h2>GERYON-01</h2></div>
+            <span class="status" id="server-status"><i></i> <span data-i18n="node.status.offline">OFFLINE</span></span>
           </div>
           <div class="server-visual" aria-hidden="true">
             <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
             <div class="core"><span>G</span></div>
           </div>
           <div class="server-meta">
-            <div><span>NODE CONDITION</span><strong id="condition">Unresponsive</strong></div>
-            <div><span>PRODUCTION</span><strong id="production">0.0 <small>GTK / SEC</small></strong></div>
+            <div><span data-i18n="node.condition">NODE CONDITION</span><strong id="condition">Unresponsive</strong></div>
+            <div><span data-i18n="node.production">PRODUCTION</span><strong id="production">0.0 <small>GTK / SEC</small></strong></div>
           </div>
-          <button class="button button-primary full" id="restore-button">INITIALIZE RECOVERY</button>
-          <p class="hint" id="server-hint">A manual recovery sequence is required to bring this node online.</p>
+          <button class="button button-primary full" id="restore-button" data-i18n="node.restore">INITIALIZE RECOVERY</button>
+          <p class="hint" id="server-hint" data-i18n="node.hint.offline">A manual recovery sequence is required to bring this node online.</p>
         </article>
 
         <div class="right-column">
           <article class="panel balance-panel">
-            <p class="eyebrow">AVAILABLE RESOURCE</p>
+            <p class="eyebrow" data-i18n="resource.eyebrow">AVAILABLE RESOURCE</p>
             <div class="balance"><span id="tokens">0.0</span><small>GTK</small></div>
-            <p class="muted">GERYON TOKENS</p>
-            <div class="resource-line"><span>Network output</span><strong id="output">0.0 GTK/s</strong></div>
+            <p class="muted" data-i18n="resource.name">GERYON TOKENS</p>
+            <div class="resource-line"><span data-i18n="resource.output">Network output</span><strong id="output">0.0 GTK/s</strong></div>
           </article>
 
           <article class="panel">
-            <div class="panel-heading"><div><p class="eyebrow">INFRASTRUCTURE</p><h2>Node upgrades</h2></div><span class="tag">01</span></div>
+            <div class="panel-heading"><div><p class="eyebrow" data-i18n="infra.eyebrow">INFRASTRUCTURE</p><h2 data-i18n="infra.title">Node upgrades</h2></div><span class="tag">01</span></div>
             <div class="upgrade-row">
-              <div><strong>Reinforced power core</strong><p>Increase primary node output by 50%.</p><small id="upgrade-level">LEVEL 0 · COST 25 GTK</small></div>
-              <button class="button button-secondary" id="upgrade-button" disabled>UPGRADE</button>
+              <div><strong data-i18n="upgrade.name">Reinforced power core</strong><p data-i18n="upgrade.desc">Increase primary node output by 50%.</p><small id="upgrade-level">LEVEL 0 · COST 25 GTK</small></div>
+              <button class="button button-secondary" id="upgrade-button" disabled data-i18n="upgrade.button">UPGRADE</button>
             </div>
           </article>
 
           <article class="panel">
-            <div class="panel-heading"><div><p class="eyebrow">AUTONOMOUS SYSTEMS</p><h2>Field agents</h2></div><span class="tag">02</span></div>
+            <div class="panel-heading"><div><p class="eyebrow" data-i18n="agents.eyebrow">AUTONOMOUS SYSTEMS</p><h2 data-i18n="agents.title">Field agents</h2></div><span class="tag">02</span></div>
             <div class="upgrade-row">
-              <div><strong>Deploy agent G-01</strong><p>A basic process that supports token generation.</p><small id="agent-count">0 DEPLOYED · COST 100 GTK</small></div>
-              <button class="button button-secondary" id="agent-button" disabled>DEPLOY</button>
+              <div><strong data-i18n="agent.name">Deploy agent G-01</strong><p data-i18n="agent.desc">A basic process that supports token generation.</p><small id="agent-count">0 DEPLOYED · COST 100 GTK</small></div>
+              <button class="button button-secondary" id="agent-button" disabled data-i18n="agent.button">DEPLOY</button>
             </div>
           </article>
         </div>
       </section>
 
       <section class="panel log-panel">
-        <div class="panel-heading"><div><p class="eyebrow">SYSTEM OUTPUT</p><h2>Recovery log</h2></div><span class="live-label"><i></i> LIVE</span></div>
+        <div class="panel-heading"><div><p class="eyebrow" data-i18n="log.eyebrow">SYSTEM OUTPUT</p><h2 data-i18n="log.title">Recovery log</h2></div><span class="live-label"><i></i> <span data-i18n="log.live">LIVE</span></span></div>
         <div class="log" id="log" aria-live="polite">
-          <p><time>00:00:01</time><span>Signal detected. Awaiting operator input.</span></p>
+          <p><time>00:00:01</time><span data-i18n="log.signal">Signal detected. Awaiting operator input.</span></p>
         </div>
       </section>
     </main>
 
-    <footer><span>GERILS / NEW HORIZON INITIATIVE</span><span>ALL SYSTEMS ARE EXPERIMENTAL</span></footer>
+    <footer><span data-i18n="footer.left">GERILS / NEW HORIZON INITIATIVE</span><span data-i18n="footer.right">ALL SYSTEMS ARE EXPERIMENTAL</span></footer>
   </div>
   <script src="scripts/economy.js"></script>
   <script src="scripts/servers.js"></script>
   <script src="scripts/agents.js"></script>
   <script src="scripts/save.js"></script>
+  <script src="scripts/i18n.js"></script>
   <script src="scripts/game.js"></script>
   <script src="scripts/main.js"></script>
 </body>
