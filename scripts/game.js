@@ -32,6 +32,19 @@
     const upgradeCost = window.Economy.upgradeCost(state);
     $("upgrade-level").textContent = window.I18n.t("upgrade.meta",{level:state.server.level,cost:upgradeCost});
     $("upgrade-button").disabled = !online || state.tokens < upgradeCost;
+    const agentList = window.Agents.list(state);
+    $("agents-total").textContent = String(agentList.length).padStart(2,"0");
+    $("agents-grid").innerHTML = agentList.length ? agentList.map(agent => `
+      <article class="agent-card">
+        <div class="agent-card-top"><span class="agent-indicator"></span><span class="agent-state">${window.I18n.t("agents.status")}</span></div>
+        <div class="agent-avatar" aria-hidden="true">G</div>
+        <h3>${agent.id}</h3>
+        <p class="agent-type">${window.I18n.t("agents.type")}</p>
+        <div class="agent-stats">
+          <div><span>${window.I18n.t("agents.id")}</span><strong>${agent.id}</strong></div>
+          <div><span>${window.I18n.t("agents.output")}</span><strong>+${number(agent.rate)} GTK/s</strong></div>
+        </div>
+      </article>`).join("") : `<p class="agents-empty">${window.I18n.t("agents.empty")}</p>`;
     const agentCost = window.Economy.agentCost(state);
     $("agent-count").textContent = window.I18n.t("agent.meta",{count:state.agents.count,cost:agentCost});
     $("agent-button").disabled = !online || state.tokens < agentCost;
