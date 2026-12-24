@@ -1,7 +1,7 @@
 (() => {
-  const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}},database:{stored:0,capacity:100,level:0},story:{boot:false,g01:false,trace:false,puzzleSolved:false,watcherAccessAttempted:false,watcherAwake:false,watcherWakeLogged:false,watcherSessionLogged:false,watcherForwarded:false}});
+  const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}},database:{stored:0,capacity:100,level:0},story:{boot:false,g01:false,trace:false,puzzleSolved:false,watcherAccessAttempted:false,watcherAwake:false,watcherWakeLogged:false,watcherSessionLogged:false,watcherForwarded:false},incident:{introduced:false,status:"idle",startedAt:null}});
   const loaded = window.Save.load();
-  const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents,assignments:{...(loaded.agents?.assignments || {})}},database:{...freshState().database,...loaded.database},story:{...freshState().story,...loaded.story}} : freshState();
+  const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents,assignments:{...(loaded.agents?.assignments || {})}},database:{...freshState().database,...loaded.database},story:{...freshState().story,...loaded.story},incident:{...freshState().incident,...loaded.incident}} : freshState();
   // Migrate existing saves without resetting progress: infer chapter unlocks from current game state.
   if (state.server.online) {
     state.story.boot = true;
@@ -26,6 +26,14 @@
     row.append(time,text);
     $("log").prepend(row);
     while ($("log").children.length > 12) $("log").lastElementChild.remove();
+  };
+  const startFirstIncident = () => {
+    if (!state.server.online || state.agents.count < 1 || state.incident.introduced) return;
+    state.incident.introduced = true;
+    state.incident.status = "active";
+    state.incident.startedAt = Date.now();
+    log("log.incident.started");
+    window.Save.store(state);
   };
   const renderArchive = () => {
     const story = state.story;
@@ -109,10 +117,17 @@
     $("upgrade-level").textContent = window.I18n.t("upgrade.meta",{level:state.server.level,cost:upgradeCost});
     $("upgrade-button").disabled = !online || state.tokens < upgradeCost;
     const agentList = window.Agents.list(state);
-    const g01State = !online ? "dormant" : agentList.length ? "working" : "online";
+    const incidentActive = state.incident.status === "active" || state.incident.status === "diagnosed";
+    const g01State = !online ? "dormant" : incidentActive ? "warning" : agentList.length ? "working" : "online";
     $("g01-panel").dataset.state = g01State;
     $("g01-status").textContent = window.I18n.t("g01.status."+g01State);
     $("g01-message").textContent = window.I18n.t("g01.message."+g01State);
+    const incidentPanel = $("incident-panel");
+    incidentPanel.hidden = !state.incident.introduced;
+    $("incident-status").textContent = window.I18n.t("incident.status."+state.incident.status);
+    $("incident-description").textContent = window.I18n.t("incident.description."+state.incident.status);
+    $("incident-diagnose").hidden = state.incident.status !== "active";
+    $("incident-recover").hidden = state.incident.status !== "diagnosed";
     $("g01-caption").textContent = window.I18n.language === "ru"
       ? "СТАРЫЙ СИГНАЛ. НОВОЕ НАЧАЛО."
       : "AN OLD SIGNAL. A NEW BEGINNING.";
@@ -176,7 +191,21 @@
     if (window.Servers.upgrade(state)) { log("log.upgraded",{level:state.server.level}); render(); window.Save.store(state); }
   });
   $("agent-button").addEventListener("click",() => {
-    if (window.Agents.deploy(state)) { const deployed = window.Agents.list(state).at(-1); if (!state.story.trace) state.story.trace=true; log("log.deployed",{id:deployed.id}); render(); window.Save.store(state); }
+    if (window.Agents.deploy(state)) { const deployed = window.Agents.list(state).at(-1); if (!state.story.trace) state.story.trace=true; log("log.deployed",{id:deployed.id}); startFirstIncident(); render(); window.Save.store(state); }
+  });
+  $("incident-diagnose").addEventListener("click",() => {
+    if (state.incident.status !== "active") return;
+    state.incident.status = "diagnosed";
+    log("log.incident.diagnosed");
+    render();
+    window.Save.store(state);
+  });
+  $("incident-recover").addEventListener("click",() => {
+    if (state.incident.status !== "diagnosed") return;
+    state.incident.status = "resolved";
+    log("log.incident.resolved");
+    render();
+    window.Save.store(state);
   });
   $("database-upgrade-button").addEventListener("click",() => {
     if (window.Database.upgrade(state)) { log("log.database.upgraded",{level:state.database.level}); render(); window.Save.store(state); }
@@ -252,6 +281,7 @@
   });
   if (loaded) log("log.loaded");
   startBackgroundObserver();
+  startFirstIncident();
   window.setInterval(() => {
     const now = Date.now();
     const elapsed = Math.min((now-lastTick)/1000,10);
