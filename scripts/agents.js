@@ -21,7 +21,8 @@
       return Array.from({length:state.agents.count},(_,index)=>{
         const id = "G-"+String(index+1).padStart(2,"0");
         const type = SPECIALIZATIONS.includes(assignments[id]) ? assignments[id] : "general";
-        return {id,status:"active",rate:0.5,type};
+        const rate = type === "data" ? 0.55 : 0.5;
+        return {id,status:"active",rate,type};
       });
     },
     specializations: SPECIALIZATIONS
