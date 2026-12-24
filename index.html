@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/main.css?v=20261224-incident02">
+  <link rel="stylesheet" href="styles/main.css?v=20261224-save02?v=20261224-incident02">
 </head>
 <body>
   <div class="shell">
@@ -20,7 +20,7 @@
       </a>
       <div class="topbar-right">
         <label class="language-control"><span class="sr-only">Language</span><select id="language-select" aria-label="Language"><option value="en">EN</option><option value="ru">RU</option></select></label><span class="connection"><i></i> <span data-i18n="connection">LOCAL INSTANCE</span></span>
-        <span class="version">BUILD 0.2.1</span>
+        <span class="version">BUILD 0.2.2</span>
       </div>
     </header>
 
@@ -139,7 +139,7 @@
       </section>
 
       <section class="panel log-panel">
-        <div class="panel-heading"><div><p class="eyebrow" data-i18n="log.eyebrow">SYSTEM OUTPUT</p><h2 data-i18n="log.title">Recovery log</h2></div><span class="live-label"><i></i> <span data-i18n="log.live">LIVE</span></span></div>
+        <div class="panel-heading"><div><p class="eyebrow" data-i18n="log.eyebrow">SYSTEM OUTPUT</p><h2 data-i18n="log.title">Recovery log</h2></div><div class="save-controls"><button type="button" class="button button-secondary" id="save-export" data-i18n="save.export">EXPORT SAVE</button><button type="button" class="button button-secondary" id="save-import" data-i18n="save.import">IMPORT SAVE</button><input type="file" id="save-import-file" accept="application/json,.json" hidden></div></div>
         <div class="log" id="log" aria-live="polite">
           <p><time>00:00:01</time><span data-i18n="log.signal">Signal detected. Awaiting operator input.</span></p>
         </div>
@@ -153,9 +153,9 @@
   <script src="scripts/agents.js"></script>
   <script src="scripts/database.js?v=20261224-incident01"></script>
   <script src="scripts/watcher.js"></script>
-  <script src="scripts/save.js"></script>
-  <script src="scripts/i18n.js?v=20261224-incident02"></script>
-  <script src="scripts/game.js?v=20261224-incident02"></script>
+  <script src="scripts/save.js?v=20261224-save02"></script>
+  <script src="scripts/i18n.js?v=20261224-save02"></script>
+  <script src="scripts/game.js?v=20261224-save02"></script>
   <script src="scripts/main.js"></script>
 </body>
 </html>
