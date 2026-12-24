@@ -413,7 +413,24 @@
     $("agents-grid").querySelectorAll("[data-role-menu]").forEach(item => { item.hidden = true; });
     $("agents-grid").querySelectorAll("[data-role-toggle]").forEach(item => item.setAttribute("aria-expanded","false"));
   });
-  if (loaded) log("log.loaded");
+  $("save-export").addEventListener("click",() => {
+    if (!window.Save.exportFile()) log("log.save.exportFailed");
+  });
+  $("save-import").addEventListener("click",() => $("save-import-file").click());
+  $("save-import-file").addEventListener("change",async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      await window.Save.importFile(file);
+      window.location.reload();
+    } catch (error) {
+      log(error.message === "invalid-save" ? "log.save.importInvalid" : "log.save.importFailed");
+    }
+    event.target.value = "";
+  });
+  if (window.Save.status === "recovered") log("log.save.recovered");
+  else if (window.Save.status === "unrecoverable") log("log.save.unrecoverable");
+  else if (loaded) log("log.loaded");
   startBackgroundObserver();
   startFirstIncident();
   window.setInterval(() => {
