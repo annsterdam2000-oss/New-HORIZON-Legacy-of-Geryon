@@ -103,7 +103,7 @@
     if (window.Servers.upgrade(state)) { log("log.upgraded",{level:state.server.level}); render(); window.Save.store(state); }
   });
   $("agent-button").addEventListener("click",() => {
-    if (window.Agents.deploy(state)) { log("log.deployed"); render(); window.Save.store(state); }
+    if (window.Agents.deploy(state)) { const deployed = window.Agents.list(state).at(-1); log("log.deployed",{id:deployed.id}); render(); window.Save.store(state); }
   });
   $("agents-grid").addEventListener("click",event => {
     const toggle = event.target.closest("[data-role-toggle]");
