@@ -20,6 +20,8 @@
   const render = () => {
     const online = state.server.online;
     const rate = window.Economy.getRate(state);
+    const bonusesExpanded = $("bonuses-toggle").getAttribute("aria-expanded") === "true";
+    $("bonuses-toggle").querySelector("[data-i18n]").textContent = window.I18n.t(bonusesExpanded ? "bonuses.hide" : "bonuses.show");
     $("tokens").textContent = number(state.tokens);
     $("output").textContent = number(rate) + " GTK/s";
     $("production").innerHTML = number(rate) + ' <small>GTK / SEC</small>';
@@ -58,12 +60,12 @@
       </article>`;
       }).join("") : `<p class="agents-empty">${window.I18n.t("agents.empty")}</p>`;
     }
-    renderBonuses(agentList,rate);
+    renderBonuses(agentList);
     const agentCost = window.Economy.agentCost(state);
     $("agent-count").textContent = window.I18n.t("agent.meta",{count:state.agents.count,cost:agentCost});
     $("agent-button").disabled = !online || state.tokens < agentCost;
   };
-  const renderBonuses = (agents,rate) => {
+  const renderBonuses = agents => {
     const counts = {
       recon:agents.filter(agent=>agent.type==="recon").length,
       infrastructure:agents.filter(agent=>agent.type==="infrastructure").length,
