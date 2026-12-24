@@ -2,7 +2,7 @@
   const Database = {
     baseRate:0.08,
     getRate(state) {
-      if (!state.server.online || state.database.stored >= state.database.capacity) return 0;
+      if (!state.server.online || state.database.stored >= state.database.capacity || state.incident?.status === "active" || state.incident?.status === "diagnosed") return 0;
       const dataAgents = window.Agents.list(state).filter(agent=>agent.type === "data").length;
       return this.baseRate + dataAgents * 0.12;
     },
