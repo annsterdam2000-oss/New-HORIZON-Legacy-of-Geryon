@@ -58,10 +58,33 @@
       </article>`;
       }).join("") : `<p class="agents-empty">${window.I18n.t("agents.empty")}</p>`;
     }
+    renderBonuses(agentList,rate);
     const agentCost = window.Economy.agentCost(state);
     $("agent-count").textContent = window.I18n.t("agent.meta",{count:state.agents.count,cost:agentCost});
     $("agent-button").disabled = !online || state.tokens < agentCost;
   };
+  const renderBonuses = (agents,rate) => {
+    const counts = {
+      recon:agents.filter(agent=>agent.type==="recon").length,
+      infrastructure:agents.filter(agent=>agent.type==="infrastructure").length,
+      data:agents.filter(agent=>agent.type==="data").length
+    };
+    const entries = [];
+    if (counts.recon) entries.push({type:"recon",count:counts.recon,effect:window.I18n.t("bonuses.recon.effect",{value:(counts.recon*5).toFixed(0)})});
+    if (counts.infrastructure) entries.push({type:"infrastructure",count:counts.infrastructure,effect:window.I18n.t("bonuses.infrastructure.effect",{value:Math.min(counts.infrastructure*5,50)})});
+    if (counts.data) entries.push({type:"data",count:counts.data,effect:window.I18n.t("bonuses.data.effect",{value:number(counts.data*0.05)})});
+    $("bonuses-list").innerHTML = entries.length ? entries.map(item => `
+      <article class="bonus-card">
+        <div class="bonus-card-top"><h3>${window.I18n.t("agents.specialization."+item.type)}</h3><span class="bonus-count">${window.I18n.t("bonuses.agents",{count:item.count})}</span></div>
+        <p class="bonus-effect">${item.effect}</p>
+      </article>`).join("") : `<p class="bonus-empty">${window.I18n.t("bonuses.empty")}</p>`;
+  };
+  $("bonuses-toggle").addEventListener("click",() => {
+    const expanded = $("bonuses-toggle").getAttribute("aria-expanded")==="true";
+    $("bonuses-toggle").setAttribute("aria-expanded",String(!expanded));
+    $("bonuses-content").hidden = expanded;
+    $("bonuses-toggle").querySelector("[data-i18n]").textContent = window.I18n.t(expanded ? "bonuses.show" : "bonuses.hide");
+  });
   $("restore-button").addEventListener("click",() => {
     if (window.Servers.restore(state)) { log("log.restored"); render(); window.Save.store(state); }
   });
