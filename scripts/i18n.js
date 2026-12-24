@@ -2,6 +2,13 @@
   "use strict";
   const dictionaries = {
     en: {
+      "archive.eyebrow":"RECOVERED DATA","archive.title":"Recovered archive","archive.locked":"Archive access is unavailable. Restore the primary node.",
+      "archive.progress":"{count} / 04 RECORDS","archive.entry.unlocked":"AVAILABLE","archive.entry.locked":"LOCKED",
+      "archive.puzzle.title":"FIRST TRACE / SEQUENCE CHECK","archive.puzzle.question":"Which component activated immediately after the GERYON-01 core?",
+      "archive.puzzle.answer1":"G-01","archive.puzzle.answer2":"First field agent","archive.puzzle.answer3":"Unnamed process",
+      "archive.puzzle.submit":"CHECK ANSWER","archive.puzzle.correct":"Sequence confirmed. One hidden message has been recovered.",
+      "archive.puzzle.wrong":"Sequence mismatch. Check the timestamps and try again.",
+      "archive.message.title":"MESSAGE WITHOUT SOURCE","archive.message.body":"Welcome back, operator.",
       "g01.eyebrow":"COMPANION UNIT / 001","g01.status.dormant":"STANDBY","g01.status.online":"ONLINE","g01.status.working":"ACTIVE",
       "g01.message.dormant":"No active signal. G-01 is waiting for the network to return.","g01.message.online":"Signal restored. G-01 is monitoring the primary node.","g01.message.working":"Autonomous agents detected. G-01 is tracking network activity.","g01.caption":"LEGACY COMPANION INTERFACE",
       "connection":"LOCAL INSTANCE","intro.eyebrow":"GERYON RECOVERY INITIATIVE / 001",
@@ -29,6 +36,13 @@
       "upgrade.meta":"LEVEL {level} · COST {cost} GTK","agent.meta":"{count} DEPLOYED · COST {cost} GTK","log.time":"en-GB","locale":"en-US"
     },
     ru: {
+      "archive.eyebrow":"ВОССТАНОВЛЕННЫЕ ДАННЫЕ","archive.title":"Архив","archive.locked":"Архивный раздел пока недоступен. Восстановите основной узел.",
+      "archive.progress":"ЗАПИСЕЙ: {count} / 04","archive.entry.unlocked":"ДОСТУПНО","archive.entry.locked":"ЗАКРЫТО",
+      "archive.puzzle.title":"ПЕРВЫЙ СЛЕД / ПРОВЕРКА ПОСЛЕДОВАТЕЛЬНОСТИ","archive.puzzle.question":"Какой компонент активировался сразу после основного контура GERYON-01?",
+      "archive.puzzle.answer1":"G-01","archive.puzzle.answer2":"Первый полевой агент","archive.puzzle.answer3":"Процесс без имени",
+      "archive.puzzle.submit":"ПРОВЕРИТЬ ОТВЕТ","archive.puzzle.correct":"Последовательность подтверждена. Восстановлено одно скрытое сообщение.",
+      "archive.puzzle.wrong":"Последовательность не совпадает. Проверьте временные отметки и попробуйте снова.",
+      "archive.message.title":"СООБЩЕНИЕ БЕЗ ИСТОЧНИКА","archive.message.body":"Welcome back, operator.",
       "g01.eyebrow":"ВСПОМОГАТЕЛЬНЫЙ МОДУЛЬ / 001","g01.status.dormant":"ОЖИДАНИЕ","g01.status.online":"В СЕТИ","g01.status.working":"АКТИВЕН",
       "g01.message.dormant":"Активный сигнал отсутствует. G-01 ожидает восстановления сети.","g01.message.online":"Связь восстановлена. G-01 наблюдает за основным узлом.","g01.message.working":"Обнаружены автономные агенты. G-01 отслеживает активность сети.","g01.caption":"ВСПОМОГАТЕЛЬНЫЙ ИНТЕРФЕЙС GERYON",
       "connection":"ЛОКАЛЬНЫЙ УЗЕЛ","intro.eyebrow":"ИНИЦИАТИВА ВОССТАНОВЛЕНИЯ GERYON / 001",
