@@ -3,7 +3,7 @@
   const dictionaries = {
     en: {
       "archive.eyebrow":"RECOVERED DATA","archive.title":"Recovered archive","archive.locked":"Archive access is unavailable. Restore the primary node.",
-      "archive.progress":"{count} / 04 RECORDS","archive.entry.unlocked":"AVAILABLE","archive.entry.locked":"LOCKED",
+      "archive.progress":"{count} / 04 RECORDS","archive.request":"REQUEST FRAGMENT","archive.requested":"REQUEST PROCESSED.","archive.entry.unlocked":"AVAILABLE","archive.entry.locked":"LOCKED",
       "archive.puzzle.title":"FIRST TRACE / SEQUENCE CHECK","archive.puzzle.question":"Which component activated immediately after the GERYON-01 core?",
       "archive.puzzle.answer1":"G-01","archive.puzzle.answer2":"First field agent","archive.puzzle.answer3":"Unnamed process",
       "archive.puzzle.submit":"CHECK ANSWER","archive.puzzle.correct":"Sequence confirmed. One hidden message has been recovered.",
@@ -38,7 +38,7 @@
     },
     ru: {
       "archive.eyebrow":"ВОССТАНОВЛЕННЫЕ ДАННЫЕ","archive.title":"Архив","archive.locked":"Архивный раздел пока недоступен. Восстановите основной узел.",
-      "archive.progress":"ЗАПИСЕЙ: {count} / 04","archive.entry.unlocked":"ДОСТУПНО","archive.entry.locked":"ЗАКРЫТО",
+      "archive.progress":"ЗАПИСЕЙ: {count} / 04","archive.request":"ЗАПРОСИТЬ ФРАГМЕНТ","archive.requested":"ЗАПРОС УЖЕ ОБРАБОТАН.","archive.entry.unlocked":"ДОСТУПНО","archive.entry.locked":"ЗАКРЫТО",
       "archive.puzzle.title":"ПЕРВЫЙ СЛЕД / ПРОВЕРКА ПОСЛЕДОВАТЕЛЬНОСТИ","archive.puzzle.question":"Какой компонент активировался сразу после основного контура GERYON-01?",
       "archive.puzzle.answer1":"G-01","archive.puzzle.answer2":"Первый полевой агент","archive.puzzle.answer3":"Процесс без имени",
       "archive.puzzle.submit":"ПРОВЕРИТЬ ОТВЕТ","archive.puzzle.correct":"Последовательность подтверждена. Восстановлено одно скрытое сообщение.",
