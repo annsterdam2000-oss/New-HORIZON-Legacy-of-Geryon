@@ -23,7 +23,7 @@
       "log.eyebrow":"SYSTEM OUTPUT","log.title":"Recovery log","log.live":"LIVE",
       "footer.left":"GERILS / NEW HORIZON INITIATIVE","footer.right":"ALL SYSTEMS ARE EXPERIMENTAL",
       "log.signal":"Signal detected. Awaiting operator input.","log.restored":"Geryon-01 is online. Power core stabilized.",
-      "log.upgraded":"Primary power core upgraded to level {level}.","log.deployed":"Agent G-01 deployed. Autonomous production increased.",
+      "log.upgraded":"Primary power core upgraded to level {level}.","log.deployed":"Agent {id} deployed. Autonomous production increased.",
       "log.specialized":"{id} specialization changed to {role}.",
       "log.loaded":"Local recovery state restored.","log.cleared":"Local recovery state cleared.",
       "upgrade.meta":"LEVEL {level} · COST {cost} GTK","agent.meta":"{count} DEPLOYED · COST {cost} GTK","log.time":"en-GB","locale":"en-US"
@@ -50,7 +50,7 @@
       "log.eyebrow":"СИСТЕМНЫЙ ВЫВОД","log.title":"Журнал восстановления","log.live":"В ЭФИРЕ",
       "footer.left":"GERILS / ИНИЦИАТИВА NEW HORIZON","footer.right":"ВСЕ СИСТЕМЫ ЭКСПЕРИМЕНТАЛЬНЫ",
       "log.signal":"Обнаружен сигнал. Ожидание команды оператора.","log.restored":"Geryon-01 в сети. Энергетическое ядро стабилизировано.",
-      "log.upgraded":"Основное энергетическое ядро улучшено до уровня {level}.","log.deployed":"Агент G-01 развёрнут. Автономная выработка увеличена.",
+      "log.upgraded":"Основное энергетическое ядро улучшено до уровня {level}.","log.deployed":"Агент {id} развёрнут. Автономная выработка увеличена.",
       "log.specialized":"Специализация {id} изменена: {role}.",
       "log.loaded":"Локальное состояние восстановления загружено.","log.cleared":"Локальное состояние восстановления сброшено.",
       "upgrade.meta":"УРОВЕНЬ {level} · ЦЕНА {cost} GTK","agent.meta":"РАЗВЁРНУТО: {count} · ЦЕНА {cost} GTK","log.time":"ru-RU","locale":"ru-RU"
