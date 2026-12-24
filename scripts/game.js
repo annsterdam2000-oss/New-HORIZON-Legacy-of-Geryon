@@ -1,7 +1,7 @@
 (() => {
-  const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}},story:{boot:false,g01:false,trace:false,puzzleSolved:false,watcherAccessAttempted:false,watcherAwake:false,watcherWakeLogged:false,watcherSessionLogged:false,watcherForwarded:false}});
+  const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}},database:{stored:0,capacity:100,level:0},story:{boot:false,g01:false,trace:false,puzzleSolved:false,watcherAccessAttempted:false,watcherAwake:false,watcherWakeLogged:false,watcherSessionLogged:false,watcherForwarded:false}});
   const loaded = window.Save.load();
-  const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents,assignments:{...(loaded.agents?.assignments || {})}},story:{...freshState().story,...loaded.story}} : freshState();
+  const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents,assignments:{...(loaded.agents?.assignments || {})}},database:{...freshState().database,...loaded.database},story:{...freshState().story,...loaded.story}} : freshState();
   // Migrate existing saves without resetting progress: infer chapter unlocks from current game state.
   if (state.server.online) {
     state.story.boot = true;
@@ -93,6 +93,18 @@
     $("restore-button").disabled = online;
     $("restore-button").textContent = window.I18n.t(online ? "node.initialized" : "node.restore");
     $("server-hint").textContent = window.I18n.t(online ? "node.hint.online" : "node.hint.offline");
+    const databaseCost = window.Database.upgradeCost(state);
+    const databaseRate = window.Database.getRate(state);
+    const databasePercent = state.database.capacity > 0 ? Math.min(100,(state.database.stored/state.database.capacity)*100) : 0;
+    $("database-used").textContent = number(state.database.stored) + " GB";
+    $("database-capacity").textContent = number(state.database.capacity) + " GB";
+    $("database-level").textContent = window.I18n.t("database.level",{level:state.database.level});
+    $("database-rate").textContent = number(databaseRate) + " GB/s";
+    $("database-cost").textContent = window.I18n.t("database.cost",{cost:databaseCost});
+    $("database-fill").style.width = databasePercent + "%";
+    $("database-progress").setAttribute("aria-valuenow",databasePercent.toFixed(1));
+    $("database-upgrade-button").disabled = !online || state.tokens < databaseCost;
+    $("database-upgrade-button").textContent = window.I18n.t("database.upgrade.button");
     const upgradeCost = window.Economy.upgradeCost(state);
     $("upgrade-level").textContent = window.I18n.t("upgrade.meta",{level:state.server.level,cost:upgradeCost});
     $("upgrade-button").disabled = !online || state.tokens < upgradeCost;
@@ -165,6 +177,9 @@
   });
   $("agent-button").addEventListener("click",() => {
     if (window.Agents.deploy(state)) { const deployed = window.Agents.list(state).at(-1); if (!state.story.trace) state.story.trace=true; log("log.deployed",{id:deployed.id}); render(); window.Save.store(state); }
+  });
+  $("database-upgrade-button").addEventListener("click",() => {
+    if (window.Database.upgrade(state)) { log("log.database.upgraded",{level:state.database.level}); render(); window.Save.store(state); }
   });
   $("archive-entries").addEventListener("click",event => {
     const request = event.target.closest("[data-watcher-action]");
@@ -242,6 +257,7 @@
     const elapsed = Math.min((now-lastTick)/1000,10);
     lastTick = now;
     window.Economy.tick(state,elapsed);
+    window.Database.tick(state,elapsed);
     render();
     if (now-lastSave > 3000) { window.Watcher.sweepRetention(state); window.Save.store(state); lastSave = now; }
   },250);
