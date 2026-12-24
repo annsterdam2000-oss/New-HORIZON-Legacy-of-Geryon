@@ -2,6 +2,12 @@
   const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}},story:{boot:false,g01:false,trace:false,puzzleSolved:false}});
   const loaded = window.Save.load();
   const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents,assignments:{...(loaded.agents?.assignments || {})}},story:{...freshState().story,...loaded.story}} : freshState();
+  // Migrate existing saves without resetting progress: infer chapter unlocks from current game state.
+  if (state.server.online) {
+    state.story.boot = true;
+    state.story.g01 = true;
+  }
+  if (state.agents.count > 0) state.story.trace = true;
   let lastTick = Date.now();
   let lastSave = 0;
   let renderedAgentCount = -1;
