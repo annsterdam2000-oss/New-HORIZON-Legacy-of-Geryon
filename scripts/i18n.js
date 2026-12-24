@@ -2,6 +2,8 @@
   "use strict";
   const dictionaries = {
     en: {
+      "g01.eyebrow":"COMPANION UNIT / 001","g01.status.dormant":"STANDBY","g01.status.online":"ONLINE","g01.status.working":"ACTIVE",
+      "g01.message.dormant":"No active signal. G-01 is waiting for the network to return.","g01.message.online":"Signal restored. G-01 is monitoring the primary node.","g01.message.working":"Autonomous agents detected. G-01 is tracking network activity.","g01.caption":"LEGACY COMPANION INTERFACE",
       "connection":"LOCAL INSTANCE","intro.eyebrow":"GERYON RECOVERY INITIATIVE / 001",
       "intro.title":"Something is still <em>running.</em>",
       "intro.lead":"The network went dark. One server is responding to your signal. It is not much, but it is a beginning.",
@@ -27,6 +29,8 @@
       "upgrade.meta":"LEVEL {level} · COST {cost} GTK","agent.meta":"{count} DEPLOYED · COST {cost} GTK","log.time":"en-GB","locale":"en-US"
     },
     ru: {
+      "g01.eyebrow":"ВСПОМОГАТЕЛЬНЫЙ МОДУЛЬ / 001","g01.status.dormant":"ОЖИДАНИЕ","g01.status.online":"В СЕТИ","g01.status.working":"АКТИВЕН",
+      "g01.message.dormant":"Активный сигнал отсутствует. G-01 ожидает восстановления сети.","g01.message.online":"Связь восстановлена. G-01 наблюдает за основным узлом.","g01.message.working":"Обнаружены автономные агенты. G-01 отслеживает активность сети.","g01.caption":"ВСПОМОГАТЕЛЬНЫЙ ИНТЕРФЕЙС GERYON",
       "connection":"ЛОКАЛЬНЫЙ УЗЕЛ","intro.eyebrow":"ИНИЦИАТИВА ВОССТАНОВЛЕНИЯ GERYON / 001",
       "intro.title":"Что-то всё ещё <em>работает.</em>",
       "intro.lead":"Сеть погрузилась во тьму. Один сервер ответил на твой сигнал. Немного, но это начало.",
