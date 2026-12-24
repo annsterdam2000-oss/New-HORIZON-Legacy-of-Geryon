@@ -1,11 +1,12 @@
 (() => {
-  const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}}});
+  const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}},story:{boot:false,g01:false,trace:false,puzzleSolved:false}});
   const loaded = window.Save.load();
-  const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents,assignments:{...(loaded.agents?.assignments || {})}}} : freshState();
+  const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents,assignments:{...(loaded.agents?.assignments || {})}},story:{...freshState().story,...loaded.story}} : freshState();
   let lastTick = Date.now();
   let lastSave = 0;
   let renderedAgentCount = -1;
   let renderedAgentLanguage = null;
+  let renderedArchiveSignature = "";
   const $ = id => document.getElementById(id);
   const number = value => value.toLocaleString(window.I18n.locale,{minimumFractionDigits:1,maximumFractionDigits:1});
   const precise = value => value.toLocaleString(window.I18n.locale,{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -18,6 +19,34 @@
     row.append(time,text);
     $("log").prepend(row);
     while ($("log").children.length > 12) $("log").lastElementChild.remove();
+  };
+  const renderArchive = () => {
+    const story = state.story;
+    const signature = JSON.stringify(story) + "|" + window.I18n.language;
+    if (signature === renderedArchiveSignature) return;
+    renderedArchiveSignature = signature;
+    const entries = [
+      {id:"01",title:"Протокол восстановления",body:"GERYON-01 / BOOT SEQUENCE\\nПитание: стабильно.\\nОсновной контур: отвечает.\\nЛокальная учётная запись оператора: принята.\\nПримечание: конфигурация узла восстановлена не полностью.",unlocked:story.boot},
+      {id:"02",title:"Карточка вспомогательного модуля",body:"G-01 / COMPANION UNIT\\nНазначение: сопровождение штатного оператора и помощь при обслуживании узла.\\nСостояние: готов к активации.\\nПримечание: модуль распознал текущую учётную запись как штатную. Основание распознавания в доступной конфигурации отсутствует.",unlocked:story.g01},
+      {id:"03",title:"Фрагмент журнала запуска",body:"Локальный журнал / восстановленный фрагмент\\n03:14:02 — GERYON-01: основной контур запущен.\\n03:14:08 — G-01: вспомогательный модуль активен.\\n03:14:11 — FIELD PROCESS: первый агент зарегистрирован.\\n03:14:12 — [процесс без имени]: фоновая активность обнаружена.",unlocked:story.trace}
+    ];
+    const count = entries.filter(entry=>entry.unlocked).length + (story.puzzleSolved ? 1 : 0);
+    $("archive-count").textContent = String(count).padStart(2,"0") + " / 04";
+    $("archive-intro").textContent = story.boot ? "Обнаружены фрагменты локального архива. Часть данных повреждена." : window.I18n.t("archive.locked");
+    $("archive-entries").innerHTML = entries.map(entry => entry.unlocked
+      ? `<article class="archive-entry"><div class="archive-entry-head"><span>${entry.id} / ${entry.title}</span><b>${window.I18n.t("archive.entry.unlocked")}</b></div><pre>${entry.body}</pre></article>`
+      : `<article class="archive-entry is-locked"><div class="archive-entry-head"><span>${entry.id} / ${entry.title}</span><b>${window.I18n.t("archive.entry.locked")}</b></div><p>${entry.id==="03" ? "Требуется регистрация первого полевого агента." : "Требуется восстановление основного узла."}</p></article>`).join("");
+    const puzzle = $("archive-puzzle");
+    if (!story.trace) {
+      puzzle.hidden = true;
+      puzzle.innerHTML = "";
+    } else if (!story.puzzleSolved) {
+      puzzle.hidden = false;
+      puzzle.innerHTML = `<p class="eyebrow">${window.I18n.t("archive.puzzle.title")}</p><h3>${window.I18n.t("archive.puzzle.question")}</h3><div class="puzzle-options"><button type="button" data-archive-answer="g01">${window.I18n.t("archive.puzzle.answer1")}</button><button type="button" data-archive-answer="agent">${window.I18n.t("archive.puzzle.answer2")}</button><button type="button" data-archive-answer="unknown">${window.I18n.t("archive.puzzle.answer3")}</button></div><p class="puzzle-feedback" id="puzzle-feedback" aria-live="polite"></p>`;
+    } else {
+      puzzle.hidden = false;
+      puzzle.innerHTML = `<article class="archive-entry archive-message"><div class="archive-entry-head"><span>${window.I18n.t("archive.message.title")}</span><b>UNKNOWN</b></div><p class="unknown-message">${window.I18n.t("archive.message.body")}</p></article><p class="puzzle-feedback is-correct">${window.I18n.t("archive.puzzle.correct")}</p>`;
+    }
   };
   const render = () => {
     const online = state.server.online;
@@ -71,6 +100,7 @@
       }).join("") : `<p class="agents-empty">${window.I18n.t("agents.empty")}</p>`;
     }
     renderBonuses(agentList);
+    renderArchive();
     const agentCost = window.Economy.agentCost(state);
     $("agent-count").textContent = window.I18n.t("agent.meta",{count:state.agents.count,cost:agentCost});
     $("agent-button").disabled = !online || state.tokens < agentCost;
@@ -98,13 +128,26 @@
     $("bonuses-toggle").querySelector("[data-bonus-label]").textContent = window.I18n.t(expanded ? "bonuses.show" : "bonuses.hide");
   });
   $("restore-button").addEventListener("click",() => {
-    if (window.Servers.restore(state)) { log("log.restored"); render(); window.Save.store(state); }
+    if (window.Servers.restore(state)) { state.story.boot=true; state.story.g01=true; log("log.restored"); render(); window.Save.store(state); }
   });
   $("upgrade-button").addEventListener("click",() => {
     if (window.Servers.upgrade(state)) { log("log.upgraded",{level:state.server.level}); render(); window.Save.store(state); }
   });
   $("agent-button").addEventListener("click",() => {
-    if (window.Agents.deploy(state)) { const deployed = window.Agents.list(state).at(-1); log("log.deployed",{id:deployed.id}); render(); window.Save.store(state); }
+    if (window.Agents.deploy(state)) { const deployed = window.Agents.list(state).at(-1); if (!state.story.trace) state.story.trace=true; log("log.deployed",{id:deployed.id}); render(); window.Save.store(state); }
+  });
+  $("archive-puzzle").addEventListener("click",event => {
+    const answer = event.target.closest("[data-archive-answer]");
+    if (!answer || state.story.puzzleSolved) return;
+    if (answer.dataset.archiveAnswer === "g01") {
+      state.story.puzzleSolved = true;
+      log("archive.puzzle.correct");
+      render();
+      window.Save.store(state);
+    } else {
+      const feedback = $("puzzle-feedback");
+      if (feedback) feedback.textContent = window.I18n.t("archive.puzzle.wrong");
+    }
   });
   $("agents-grid").addEventListener("click",event => {
     const toggle = event.target.closest("[data-role-toggle]");
