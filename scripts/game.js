@@ -4,6 +4,7 @@
   const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents,assignments:{...(loaded.agents?.assignments || {})}}} : freshState();
   let lastTick = Date.now();
   let lastSave = 0;
+  let renderedAgentsSignature = "";
   const $ = id => document.getElementById(id);
   const number = value => value.toLocaleString(window.I18n.locale,{minimumFractionDigits:1,maximumFractionDigits:1});
   const log = (key, vars={}) => {
@@ -34,7 +35,10 @@
     $("upgrade-button").disabled = !online || state.tokens < upgradeCost;
     const agentList = window.Agents.list(state);
     $("agents-total").textContent = String(agentList.length).padStart(2,"0");
-    $("agents-grid").innerHTML = agentList.length ? agentList.map(agent => {
+    const agentsSignature = JSON.stringify(agentList.map(agent => [agent.id,agent.type]));
+    if (agentsSignature !== renderedAgentsSignature) {
+      renderedAgentsSignature = agentsSignature;
+      $("agents-grid").innerHTML = agentList.length ? agentList.map(agent => {
       const options = window.Agents.specializations.map(type =>
         `<option value="${type}" ${agent.type === type ? "selected" : ""}>${window.I18n.t("agents.specialization."+type)}</option>`
       ).join("");
@@ -49,7 +53,8 @@
           <div><span>${window.I18n.t("agents.output")}</span><strong>+${number(agent.rate)} GTK/s</strong></div>
         </div>
       </article>`;
-    }).join("") : `<p class="agents-empty">${window.I18n.t("agents.empty")}</p>`;
+      }).join("") : `<p class="agents-empty">${window.I18n.t("agents.empty")}</p>`;
+    }
     const agentCost = window.Economy.agentCost(state);
     $("agent-count").textContent = window.I18n.t("agent.meta",{count:state.agents.count,cost:agentCost});
     $("agent-button").disabled = !online || state.tokens < agentCost;
