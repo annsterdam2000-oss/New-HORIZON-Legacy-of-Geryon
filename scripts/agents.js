@@ -1,4 +1,5 @@
 (() => {
+  const SPECIALIZATIONS = ["general","recon","infrastructure","data"];
   window.Agents = {
     deploy(state) {
       const cost = window.Economy.agentCost(state);
@@ -7,13 +8,22 @@
       state.agents.count += 1;
       return true;
     },
+    assign(state, id, specialization) {
+      if (!SPECIALIZATIONS.includes(specialization)) return false;
+      const index = Number(String(id).replace("G-",""));
+      if (!Number.isInteger(index) || index < 1 || index > state.agents.count) return false;
+      if (!state.agents.assignments) state.agents.assignments = {};
+      state.agents.assignments[id] = specialization;
+      return true;
+    },
     list(state) {
-      return Array.from({length:state.agents.count},(_,index)=>({
-        id:"G-"+String(index+1).padStart(2,"0"),
-        status:"active",
-        rate:0.5,
-        type:"general"
-      }));
-    }
+      const assignments = state.agents.assignments || {};
+      return Array.from({length:state.agents.count},(_,index)=>{
+        const id = "G-"+String(index+1).padStart(2,"0");
+        const type = SPECIALIZATIONS.includes(assignments[id]) ? assignments[id] : "general";
+        return {id,status:"active",rate:0.5,type};
+      });
+    },
+    specializations: SPECIALIZATIONS
   };
 })();
