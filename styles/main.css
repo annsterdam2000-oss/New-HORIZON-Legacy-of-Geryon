@@ -13,3 +13,20 @@
 .agent-role-option{display:block;width:100%;min-height:40px;padding:10px;text-align:left;background:transparent;border:0;color:var(--text);font:10px 'DM Mono',monospace;cursor:pointer;touch-action:manipulation}
 .agent-role-option:hover,.agent-role-option:focus-visible{background:#30283b;outline:none}
 .agent-role-option.is-selected{color:var(--accent);background:#292235}
+
+
+/* Active bonuses menu */
+.bonuses-panel{margin-top:16px}
+.bonuses-toggle{display:flex;align-items:center;gap:9px;min-height:38px}
+.bonuses-toggle[aria-expanded="false"] span[aria-hidden="true"]{transform:rotate(-90deg)}
+.bonuses-toggle span[aria-hidden="true"]{display:inline-block;transition:transform .15s}
+.bonuses-content{margin-top:16px}
+.bonuses-content[hidden]{display:none}
+.bonuses-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.bonus-card{border:1px solid var(--line);background:rgba(17,16,20,.48);padding:14px;min-width:0}
+.bonus-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.bonus-card h3{margin:0;font:11px 'DM Mono',monospace;color:var(--text);letter-spacing:.04em}
+.bonus-count{font:9px 'DM Mono',monospace;color:var(--accent);white-space:nowrap}
+.bonus-effect{margin:0;color:var(--green);font:11px 'DM Mono',monospace}
+.bonus-empty{grid-column:1/-1;margin:0;padding:16px;border:1px dashed var(--line);color:var(--muted);font-size:11px}
+@media(max-width:480px){.bonuses-list{grid-template-columns:1fr}.bonuses-toggle{padding:9px 10px}}
