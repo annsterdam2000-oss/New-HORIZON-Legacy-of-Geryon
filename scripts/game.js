@@ -40,6 +40,9 @@
     $("g01-panel").dataset.state = g01State;
     $("g01-status").textContent = window.I18n.t("g01.status."+g01State);
     $("g01-message").textContent = window.I18n.t("g01.message."+g01State);
+    $("g01-caption").textContent = window.I18n.language === "ru"
+      ? "СТАРЫЙ СИГНАЛ. НОВОЕ НАЧАЛО."
+      : "AN OLD SIGNAL. A NEW BEGINNING.";
     $("agents-total").textContent = String(agentList.length).padStart(2,"0");
     if (agentList.length !== renderedAgentCount) {
       renderedAgentCount = agentList.length;
