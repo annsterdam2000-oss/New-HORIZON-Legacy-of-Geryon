@@ -80,6 +80,11 @@
         try { currentRaw = localStorage.getItem(KEY); } catch {}
         const current = parseValid(currentRaw);
         if (current && !loadedFromBackup) safeSet(BACKUP_KEY,currentRaw);
+        else if (!currentRaw) {
+          let existingBackup = null;
+          try { existingBackup = localStorage.getItem(BACKUP_KEY); } catch {}
+          if (!existingBackup) safeSet(BACKUP_KEY,serialized);
+        }
         if (!safeSet(KEY,serialized)) return false;
         this.status="primary";
         loadedFromBackup=false;
