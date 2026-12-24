@@ -4,7 +4,7 @@
   const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents,assignments:{...(loaded.agents?.assignments || {})}}} : freshState();
   let lastTick = Date.now();
   let lastSave = 0;
-  let renderedAgentsSignature = "";
+  let renderedAgentCount = -1;
   const $ = id => document.getElementById(id);
   const number = value => value.toLocaleString(window.I18n.locale,{minimumFractionDigits:1,maximumFractionDigits:1});
   const log = (key, vars={}) => {
@@ -35,9 +35,8 @@
     $("upgrade-button").disabled = !online || state.tokens < upgradeCost;
     const agentList = window.Agents.list(state);
     $("agents-total").textContent = String(agentList.length).padStart(2,"0");
-    const agentsSignature = JSON.stringify(agentList.map(agent => [agent.id,agent.type]));
-    if (agentsSignature !== renderedAgentsSignature) {
-      renderedAgentsSignature = agentsSignature;
+    if (agentList.length !== renderedAgentCount) {
+      renderedAgentCount = agentList.length;
       $("agents-grid").innerHTML = agentList.length ? agentList.map(agent => {
       const options = window.Agents.specializations.map(type =>
         `<option value="${type}" ${agent.type === type ? "selected" : ""}>${window.I18n.t("agents.specialization."+type)}</option>`
@@ -75,7 +74,6 @@
     if (window.Agents.assign(state,id,select.value)) {
       log("log.specialized",{id,role:window.I18n.t("agents.specialization."+select.value)});
       window.Save.store(state);
-      render();
     }
   });
   if (loaded) log("log.loaded");
