@@ -1,5 +1,5 @@
 (() => {
-  const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}},database:{stored:0,capacity:100,level:0},story:{boot:false,g01:false,trace:false,puzzleSolved:false,watcherAccessAttempted:false,watcherAwake:false,watcherWakeLogged:false,watcherSessionLogged:false,watcherForwarded:false},incident:{introduced:false,status:"idle",startedAt:null}});
+  const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}},database:{stored:0,capacity:100,level:0},story:{boot:false,g01:false,trace:false,puzzleSolved:false,watcherAccessAttempted:false,watcherAwake:false,watcherWakeLogged:false,watcherSessionLogged:false,watcherForwarded:false},incident:{introduced:false,status:"idle",startedAt:null,phase:"ready",diagnosticStartedAt:null,cause:null,recovery:null,verificationStep:0,wrongAttempts:0}});
   const loaded = window.Save.load();
   const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents,assignments:{...(loaded.agents?.assignments || {})}},database:{...freshState().database,...loaded.database},story:{...freshState().story,...loaded.story},incident:{...freshState().incident,...loaded.incident}} : freshState();
   // Migrate existing saves without resetting progress: infer chapter unlocks from current game state.
@@ -8,6 +8,16 @@
     state.story.g01 = true;
   }
   if (state.agents.count > 0) state.story.trace = true;
+  // Upgrade old incident saves without resetting progress or replaying completed incidents.
+  if (!state.incident.phase) {
+    state.incident.phase = state.incident.status === "resolved" ? "resolved"
+      : state.incident.status === "diagnosed" ? "identify" : "ready";
+    state.incident.diagnosticStartedAt = null;
+    state.incident.cause = null;
+    state.incident.recovery = null;
+    state.incident.verificationStep = 0;
+    state.incident.wrongAttempts = 0;
+  }
   window.Watcher.sweepRetention(state);
   let lastTick = Date.now();
   let lastSave = 0;
@@ -31,6 +41,7 @@
     if (!state.server.online || state.agents.count < 1 || state.incident.introduced) return;
     state.incident.introduced = true;
     state.incident.status = "active";
+    state.incident.phase = "ready";
     state.incident.startedAt = Date.now();
     log("log.incident.started");
     window.Save.store(state);
@@ -86,6 +97,87 @@
     schedule("watcherSessionLogged","log.background.session",1350);
     schedule("watcherForwarded","log.background.forwarded",2600);
   };
+  const renderIncidentWorkflow = () => {
+    const incident = state.incident;
+    const host = $("incident-workflow");
+    if (!host) return;
+    if (!incident.introduced || incident.status === "resolved") {
+      host.innerHTML = incident.status === "resolved"
+        ? `<div class="incident-report"><strong>${window.I18n.t("incident.report.title")}</strong><p>${window.I18n.t("incident.report.body")}</p></div>`
+        : "";
+      return;
+    }
+    if (incident.phase === "diagnosing") {
+      const elapsed = Math.max(0,(Date.now() - incident.diagnosticStartedAt) / 1000);
+      const remaining = Math.max(0,Math.ceil(60 - elapsed));
+      const progress = Math.min(100,(elapsed / 60) * 100);
+      if (remaining === 0) {
+        incident.phase = "identify";
+        incident.diagnosisCompletedAt = Date.now();
+        log("log.incident.diagnosed");
+        window.Save.store(state);
+        renderIncidentWorkflow();
+        return;
+      }
+      host.innerHTML = `
+        <div class="diagnostic-progress">
+          <div class="diagnostic-progress-head"><strong>${window.I18n.t("incident.diagnostic.running")}</strong><span>${remaining}s</span></div>
+          <div class="diagnostic-track"><span style="width:${progress.toFixed(1)}%"></span></div>
+          <p>${window.I18n.t("incident.diagnostic.detail")}</p>
+          <ul class="diagnostic-feed">
+            <li>${window.I18n.t("incident.diagnostic.step1")}</li>
+            <li>${window.I18n.t("incident.diagnostic.step2")}</li>
+            <li>${window.I18n.t("incident.diagnostic.step3")}</li>
+          </ul>
+        </div>`;
+      return;
+    }
+    if (incident.phase === "identify") {
+      host.innerHTML = `
+        <div class="incident-evidence">
+          <p class="eyebrow">${window.I18n.t("incident.evidence.eyebrow")}</p>
+          <div class="evidence-grid">
+            <article><span>${window.I18n.t("incident.evidence.input")}</span><strong>100%</strong><small>${window.I18n.t("incident.evidence.inputNote")}</small></article>
+            <article><span>${window.I18n.t("incident.evidence.output")}</span><strong class="is-warning">37%</strong><small>${window.I18n.t("incident.evidence.outputNote")}</small></article>
+            <article><span>${window.I18n.t("incident.evidence.integrity")}</span><strong class="is-warning">18.4%</strong><small>${window.I18n.t("incident.evidence.integrityNote")}</small></article>
+            <article><span>${window.I18n.t("incident.evidence.storage")}</span><strong class="is-good">96%</strong><small>${window.I18n.t("incident.evidence.storageNote")}</small></article>
+          </div>
+          <p class="incident-clue">${window.I18n.t("incident.evidence.clue")}</p>
+          <p class="incident-question">${window.I18n.t("incident.cause.question")}</p>
+          <div class="incident-choice-list">
+            <button type="button" data-incident-cause="relay_sync">${window.I18n.t("incident.cause.relay")}</button>
+            <button type="button" data-incident-cause="storage_controller">${window.I18n.t("incident.cause.storage")}</button>
+            <button type="button" data-incident-cause="power_core">${window.I18n.t("incident.cause.power")}</button>
+          </div>
+          <p class="incident-feedback" id="incident-feedback" aria-live="polite"></p>
+        </div>`;
+      return;
+    }
+    if (incident.phase === "recovery") {
+      host.innerHTML = `
+        <div class="incident-recovery">
+          <p class="eyebrow">${window.I18n.t("incident.recovery.eyebrow")}</p>
+          <p>${window.I18n.t("incident.recovery.prompt")}</p>
+          <div class="incident-choice-list">
+            <button type="button" data-incident-recovery="isolate_restore">${window.I18n.t("incident.recovery.correct")}</button>
+            <button type="button" data-incident-recovery="restart_node">${window.I18n.t("incident.recovery.restart")}</button>
+            <button type="button" data-incident-recovery="clear_buffer">${window.I18n.t("incident.recovery.clear")}</button>
+          </div>
+          <p class="incident-feedback" id="incident-feedback" aria-live="polite"></p>
+        </div>`;
+      return;
+    }
+    if (incident.phase === "verify") {
+      const checks = ["incident.verify.check1","incident.verify.check2","incident.verify.check3"];
+      host.innerHTML = `
+        <div class="incident-verification">
+          <p class="eyebrow">${window.I18n.t("incident.verify.eyebrow")}</p>
+          <p>${window.I18n.t("incident.verify.prompt")}</p>
+          <ol class="verification-list">${checks.map((key,index)=>`<li class="${index < incident.verificationStep ? "is-complete" : ""}">${window.I18n.t(key)}</li>`).join("")}</ol>
+          <button type="button" class="button button-primary" data-incident-verify>${window.I18n.t(incident.verificationStep >= 3 ? "incident.verify.finish" : "incident.verify.next")}</button>
+        </div>`;
+    }
+  };
   const render = () => {
     const online = state.server.online;
     const rate = window.Economy.getRate(state);
@@ -126,8 +218,9 @@
     incidentPanel.hidden = !state.incident.introduced;
     $("incident-status").textContent = window.I18n.t("incident.status."+state.incident.status);
     $("incident-description").textContent = window.I18n.t("incident.description."+state.incident.status);
-    $("incident-diagnose").hidden = state.incident.status !== "active";
-    $("incident-recover").hidden = state.incident.status !== "diagnosed";
+    $("incident-diagnose").hidden = state.incident.status !== "active" || state.incident.phase !== "ready";
+    $("incident-recover").hidden = true;
+    renderIncidentWorkflow();
     $("g01-caption").textContent = window.I18n.language === "ru"
       ? "СТАРЫЙ СИГНАЛ. НОВОЕ НАЧАЛО."
       : "AN OLD SIGNAL. A NEW BEGINNING.";
@@ -194,18 +287,60 @@
     if (window.Agents.deploy(state)) { const deployed = window.Agents.list(state).at(-1); if (!state.story.trace) state.story.trace=true; log("log.deployed",{id:deployed.id}); startFirstIncident(); render(); window.Save.store(state); }
   });
   $("incident-diagnose").addEventListener("click",() => {
-    if (state.incident.status !== "active") return;
-    state.incident.status = "diagnosed";
-    log("log.incident.diagnosed");
+    if (state.incident.status !== "active" || state.incident.phase !== "ready") return;
+    state.incident.phase = "diagnosing";
+    state.incident.diagnosticStartedAt = Date.now();
+    log("log.incident.diagnosticStarted");
     render();
     window.Save.store(state);
   });
-  $("incident-recover").addEventListener("click",() => {
-    if (state.incident.status !== "diagnosed") return;
-    state.incident.status = "resolved";
-    log("log.incident.resolved");
-    render();
-    window.Save.store(state);
+  $("incident-workflow").addEventListener("click",event => {
+    const cause = event.target.closest("[data-incident-cause]");
+    if (cause && state.incident.phase === "identify") {
+      if (cause.dataset.incidentCause === "relay_sync") {
+        state.incident.cause = cause.dataset.incidentCause;
+        state.incident.phase = "recovery";
+        log("log.incident.causeFound");
+        render();
+        window.Save.store(state);
+      } else {
+        state.incident.wrongAttempts += 1;
+        const feedback = $("incident-feedback");
+        if (feedback) feedback.textContent = window.I18n.t(state.incident.wrongAttempts > 1 ? "incident.cause.hint2" : "incident.cause.hint1");
+        window.Save.store(state);
+      }
+      return;
+    }
+    const recovery = event.target.closest("[data-incident-recovery]");
+    if (recovery && state.incident.phase === "recovery") {
+      if (recovery.dataset.incidentRecovery === "isolate_restore") {
+        state.incident.recovery = recovery.dataset.incidentRecovery;
+        state.incident.phase = "verify";
+        log("log.incident.recoveryStarted");
+        render();
+        window.Save.store(state);
+      } else {
+        state.incident.wrongAttempts += 1;
+        const feedback = $("incident-feedback");
+        if (feedback) feedback.textContent = window.I18n.t("incident.recovery.hint");
+        window.Save.store(state);
+      }
+      return;
+    }
+    if (event.target.closest("[data-incident-verify]") && state.incident.phase === "verify") {
+      if (state.incident.verificationStep < 3) {
+        state.incident.verificationStep += 1;
+        log("log.incident.verify" + state.incident.verificationStep);
+      }
+      if (state.incident.verificationStep >= 3) {
+        state.incident.status = "resolved";
+        state.incident.phase = "resolved";
+        state.incident.completedAt = Date.now();
+        log("log.incident.resolved");
+      }
+      render();
+      window.Save.store(state);
+    }
   });
   $("database-upgrade-button").addEventListener("click",() => {
     if (window.Database.upgrade(state)) { log("log.database.upgraded",{level:state.database.level}); render(); window.Save.store(state); }
