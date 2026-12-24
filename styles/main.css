@@ -142,3 +142,25 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .save-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .save-controls .button{padding:8px 10px;font-size:9px}
 @media(max-width:520px){.save-controls{width:100%;margin-top:10px}.save-controls .button{flex:1}}
+
+/* Incident choices: reliable touch interaction on mobile browsers */
+.incident-choice-list button{
+  display:flex;
+  align-items:center;
+  min-height:48px;
+  padding:12px 14px;
+  position:relative;
+  z-index:1;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.incident-choice-list button:active{
+  border-color:var(--amber);
+  background:rgba(217,183,126,.12);
+}
+.incident-choice-list button:focus-visible{
+  outline:2px solid var(--amber);
+  outline-offset:2px;
+}
