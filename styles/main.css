@@ -178,3 +178,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .research-cost{display:grid;gap:5px;margin:12px 0}
 .research-card button{width:100%;min-height:38px}
 @media(max-width:700px){.research-grid{grid-template-columns:1fr}.research-card p{min-height:0}}
+
+
+/* Offline progress report */
+.offline-report{margin:0 0 16px;border-color:var(--green)}
+.offline-report[hidden]{display:none}
+.offline-report-main{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:8px}
+.offline-report-main h2{margin:0;color:var(--text);font-size:15px}
+.offline-report-main p{margin:6px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
+.offline-report-main>strong{color:var(--green);font:600 19px 'JetBrains Mono',monospace;white-space:nowrap}
+.offline-duration{display:flex;justify-content:space-between;gap:12px;margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font:9px 'JetBrains Mono',monospace}
+.offline-duration strong{color:var(--text);font-weight:500}
+@media(max-width:520px){.offline-report-main{align-items:flex-start;flex-direction:column;gap:10px}.offline-report-main>strong{font-size:17px}}
