@@ -255,17 +255,26 @@
     $("agent-count").textContent = window.I18n.t("agent.meta",{count:state.agents.count,cost:agentCost});
     $("agent-button").disabled = !online || state.tokens < agentCost;
   };
+  let renderedResearchSignature = "";
   const renderResearch = () => {
     const grid = $("research-grid");
     if (!grid) return;
-    grid.innerHTML = window.Research.list(state).map(item => {
-      const affordable = state.server.online && state.tokens >= item.tokenCost && state.database.stored >= item.dataCost && item.level < item.maxLevel;
+    const items = window.Research.list(state).map(item => ({
+      ...item,
+      affordable: state.server.online && state.tokens >= item.tokenCost && state.database.stored >= item.dataCost && item.level < item.maxLevel
+    }));
+    const signature = window.I18n.language + "|" + items.map(item =>
+      [item.id,item.level,item.maxLevel,item.tokenCost,item.dataCost,item.affordable].join(":")
+    ).join("|");
+    if (signature === renderedResearchSignature) return;
+    renderedResearchSignature = signature;
+    grid.innerHTML = items.map(item => {
       return `<article class="research-card">
         <div class="research-card-head"><h3>${window.I18n.t("research."+item.id+".name")}</h3><span>${window.I18n.t("research.level",{level:item.level,max:item.maxLevel})}</span></div>
         <p>${window.I18n.t("research."+item.id+".desc")}</p>
         <div class="research-effect">${window.I18n.t("research.effect",{value:item.effect})}</div>
         <div class="research-cost"><span>${window.I18n.t("research.cost",{tokens:item.tokenCost})}</span><span>${window.I18n.t("research.dataCost",{data:item.dataCost})}</span></div>
-        <button type="button" class="button button-secondary" data-research="${item.id}" ${!affordable ? "disabled" : ""}>${window.I18n.t(item.level >= item.maxLevel ? "research.max" : "research.acquire")}</button>
+        <button type="button" class="button button-secondary" data-research="${item.id}" ${!item.affordable ? "disabled" : ""}>${window.I18n.t(item.level >= item.maxLevel ? "research.max" : "research.acquire")}</button>
       </article>`;
     }).join("");
   };
