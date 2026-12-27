@@ -491,6 +491,7 @@
     event.target.value = "";
   });
   renderOfflineReport();
+  window.Save.store(state);
   if (window.Save.status === "recovered") log("log.save.recovered");
   else if (window.Save.status === "unrecoverable") log("log.save.unrecoverable");
   else if (loaded) log("log.loaded");
