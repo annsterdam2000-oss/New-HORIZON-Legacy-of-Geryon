@@ -2,6 +2,22 @@
   const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}},database:{stored:0,capacity:100,level:0},research:{core:0,data:0,routing:0},story:{boot:false,g01:false,trace:false,puzzleSolved:false,watcherAccessAttempted:false,watcherAwake:false,watcherWakeLogged:false,watcherSessionLogged:false,watcherForwarded:false},incident:{introduced:false,status:"idle",startedAt:null,phase:"ready",diagnosticStartedAt:null,cause:null,recovery:null,verificationStep:0,wrongAttempts:0}});
   const loaded = window.Save.load();
   const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents,assignments:{...(loaded.agents?.assignments || {})}},database:{...freshState().database,...loaded.database},research:{...freshState().research,...loaded.research},story:{...freshState().story,...loaded.story},incident:{...freshState().incident,...loaded.incident}} : freshState();
+  // Offline progress: legacy saves receive a timestamp without retroactive rewards.
+  const offlineNow = Date.now();
+  const previousOfflineAt = loaded?.offline?.lastSeenAt;
+  const validOfflineTimestamp = typeof previousOfflineAt === "number" &&
+    Number.isFinite(previousOfflineAt) && previousOfflineAt > 0 && previousOfflineAt <= offlineNow;
+  state.offline = {lastSeenAt:offlineNow};
+  let offlineReport = null;
+  if (validOfflineTimestamp && state.server.online) {
+    const elapsed = Math.min((offlineNow - previousOfflineAt) / 1000, 8 * 60 * 60);
+    const rate = window.Economy.getRate(state);
+    const reward = Number.isFinite(rate) && rate > 0 ? rate * elapsed : 0;
+    if (Number.isFinite(reward) && reward > 0 && Number.isFinite(state.tokens + reward)) {
+      state.tokens += reward;
+      offlineReport = {reward,seconds:elapsed};
+    }
+  }
   // Migrate existing saves without resetting progress: infer chapter unlocks from current game state.
   if (state.server.online) {
     state.story.boot = true;
@@ -36,6 +52,19 @@
     row.append(time,text);
     $("log").prepend(row);
     while ($("log").children.length > 12) $("log").lastElementChild.remove();
+  };
+  const renderOfflineReport = () => {
+    const panel = $("offline-report");
+    if (!panel || !offlineReport) return;
+    const hours = Math.floor(offlineReport.seconds / 3600);
+    const minutes = Math.floor((offlineReport.seconds % 3600) / 60);
+    const duration = hours > 0
+      ? window.I18n.t("offline.duration.hours",{hours,minutes})
+      : window.I18n.t("offline.duration.minutes",{minutes:Math.max(1,minutes)});
+    $("offline-reward").textContent = number(offlineReport.reward) + " GTK";
+    $("offline-duration").textContent = duration;
+    panel.hidden = false;
+    log("log.offline.received",{amount:number(offlineReport.reward),duration});
   };
   const startFirstIncident = () => {
     if (!state.server.online || state.agents.count < 1 || state.incident.introduced) return;
@@ -461,6 +490,7 @@
     }
     event.target.value = "";
   });
+  renderOfflineReport();
   if (window.Save.status === "recovered") log("log.save.recovered");
   else if (window.Save.status === "unrecoverable") log("log.save.unrecoverable");
   else if (loaded) log("log.loaded");
@@ -473,9 +503,10 @@
     window.Economy.tick(state,elapsed);
     window.Database.tick(state,elapsed);
     render();
-    if (now-lastSave > 3000) { window.Watcher.sweepRetention(state); window.Save.store(state); lastSave = now; }
+    if (now-lastSave > 3000) { state.offline.lastSeenAt = now; window.Watcher.sweepRetention(state); window.Save.store(state); lastSave = now; }
   },250);
   render();
+  window.addEventListener("pagehide",() => { state.offline.lastSeenAt = Date.now(); window.Save.store(state); });
   window.addEventListener("horizon-language-change",render);
   window.Game = {state, reset() { Object.assign(state,freshState()); window.Save.clear(); log("log.cleared"); render(); }};
 })();
