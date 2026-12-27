@@ -261,8 +261,8 @@
       data:agents.filter(agent=>agent.type==="data").length
     };
     const entries = [];
-    if (counts.recon) entries.push({type:"recon",count:counts.recon,effect:window.I18n.t("bonuses.recon.effect",{value:(counts.recon*5).toFixed(0)})});
-    if (counts.infrastructure) entries.push({type:"infrastructure",count:counts.infrastructure,effect:window.I18n.t("bonuses.infrastructure.effect",{value:Math.min(counts.infrastructure*5,50)})});
+    if (counts.recon) entries.push({type:"recon",count:counts.recon,effect:window.I18n.t("bonuses.recon.effect",{value:Math.min(counts.recon*2.5,25).toFixed(1)})});
+    if (counts.infrastructure) entries.push({type:"infrastructure",count:counts.infrastructure,effect:window.I18n.t("bonuses.infrastructure.effect",{value:Math.min(counts.infrastructure*4,40)})});
     if (counts.data) entries.push({type:"data",count:counts.data,effect:window.I18n.t("bonuses.data.effect",{value:precise(counts.data*0.05)})});
     $("bonuses-list").innerHTML = entries.length ? entries.map(item => `
       <article class="bonus-card">
