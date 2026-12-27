@@ -164,3 +164,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   outline:2px solid var(--amber);
   outline-offset:2px;
 }
+
+/* Research system */
+.research-panel{margin-top:16px}
+.research-intro{margin:12px 0 15px;color:var(--muted);font-size:11px;line-height:1.6}
+.research-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.research-card{min-width:0;padding:14px;border:1px solid var(--line);background:rgba(17,16,20,.48)}
+.research-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.research-card h3{margin:0;color:var(--text);font-size:12px}
+.research-card-head span,.research-cost{color:var(--muted);font:9px 'JetBrains Mono',monospace}
+.research-card p{min-height:44px;color:var(--muted);font-size:10px;line-height:1.5}
+.research-effect{margin:10px 0;color:var(--green);font:10px 'JetBrains Mono',monospace}
+.research-cost{display:grid;gap:5px;margin:12px 0}
+.research-card button{width:100%;min-height:38px}
+@media(max-width:700px){.research-grid{grid-template-columns:1fr}.research-card p{min-height:0}}
