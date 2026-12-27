@@ -10,7 +10,8 @@
       const reconCount = agents.filter(agent=>agent.type==="recon").length;
       // Server upgrades scale the node's own production multiplicatively.
       const serverOutput = this.baseRate * Math.pow(this.serverGrowth,state.server.level);
-      const baseOutput = serverOutput + agentRate;
+      const research = window.Research ? window.Research.effects(state) : {core:1,routing:1};
+      const baseOutput = serverOutput * research.core + agentRate;
       return baseOutput * (1 + Math.min(reconCount * 0.025, 0.25));
     },
     upgradeCost(state) {
