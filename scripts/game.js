@@ -1,7 +1,7 @@
 (() => {
-  const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}},database:{stored:0,capacity:100,level:0},story:{boot:false,g01:false,trace:false,puzzleSolved:false,watcherAccessAttempted:false,watcherAwake:false,watcherWakeLogged:false,watcherSessionLogged:false,watcherForwarded:false},incident:{introduced:false,status:"idle",startedAt:null,phase:"ready",diagnosticStartedAt:null,cause:null,recovery:null,verificationStep:0,wrongAttempts:0}});
+  const freshState = () => ({tokens:0,server:{online:false,level:0},agents:{count:0,assignments:{}},database:{stored:0,capacity:100,level:0},research:{core:0,data:0,routing:0},story:{boot:false,g01:false,trace:false,puzzleSolved:false,watcherAccessAttempted:false,watcherAwake:false,watcherWakeLogged:false,watcherSessionLogged:false,watcherForwarded:false},incident:{introduced:false,status:"idle",startedAt:null,phase:"ready",diagnosticStartedAt:null,cause:null,recovery:null,verificationStep:0,wrongAttempts:0}});
   const loaded = window.Save.load();
-  const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents,assignments:{...(loaded.agents?.assignments || {})}},database:{...freshState().database,...loaded.database},story:{...freshState().story,...loaded.story},incident:{...freshState().incident,...loaded.incident}} : freshState();
+  const state = loaded ? {...freshState(), ...loaded, server:{...freshState().server,...loaded.server}, agents:{...freshState().agents,...loaded.agents,assignments:{...(loaded.agents?.assignments || {})}},database:{...freshState().database,...loaded.database},research:{...freshState().research,...loaded.research},story:{...freshState().story,...loaded.story},incident:{...freshState().incident,...loaded.incident}} : freshState();
   // Migrate existing saves without resetting progress: infer chapter unlocks from current game state.
   if (state.server.online) {
     state.story.boot = true;
@@ -205,6 +205,7 @@
     $("database-progress").setAttribute("aria-valuenow",databasePercent.toFixed(1));
     $("database-upgrade-button").disabled = !online || state.tokens < databaseCost;
     $("database-upgrade-button").textContent = window.I18n.t("database.upgrade.button");
+    renderResearch();
     const upgradeCost = window.Economy.upgradeCost(state);
     $("upgrade-level").textContent = window.I18n.t("upgrade.meta",{level:state.server.level,cost:upgradeCost});
     $("upgrade-button").disabled = !online || state.tokens < upgradeCost;
@@ -253,6 +254,20 @@
     const agentCost = window.Economy.agentCost(state);
     $("agent-count").textContent = window.I18n.t("agent.meta",{count:state.agents.count,cost:agentCost});
     $("agent-button").disabled = !online || state.tokens < agentCost;
+  };
+  const renderResearch = () => {
+    const grid = $("research-grid");
+    if (!grid) return;
+    grid.innerHTML = window.Research.list(state).map(item => {
+      const affordable = state.server.online && state.tokens >= item.tokenCost && state.database.stored >= item.dataCost && item.level < item.maxLevel;
+      return `<article class="research-card">
+        <div class="research-card-head"><h3>${window.I18n.t("research."+item.id+".name")}</h3><span>${window.I18n.t("research.level",{level:item.level,max:item.maxLevel})}</span></div>
+        <p>${window.I18n.t("research."+item.id+".desc")}</p>
+        <div class="research-effect">${window.I18n.t("research.effect",{value:item.effect})}</div>
+        <div class="research-cost"><span>${window.I18n.t("research.cost",{tokens:item.tokenCost})}</span><span>${window.I18n.t("research.dataCost",{data:item.dataCost})}</span></div>
+        <button type="button" class="button button-secondary" data-research="${item.id}" ${!affordable ? "disabled" : ""}>${window.I18n.t(item.level >= item.maxLevel ? "research.max" : "research.acquire")}</button>
+      </article>`;
+    }).join("");
   };
   const renderBonuses = agents => {
     const counts = {
@@ -337,6 +352,15 @@
         state.incident.completedAt = Date.now();
         log("log.incident.resolved");
       }
+      render();
+      window.Save.store(state);
+    }
+  });
+  $("research-grid").addEventListener("click",event => {
+    const button = event.target.closest("[data-research]");
+    if (!button) return;
+    if (window.Research.purchase(state,button.dataset.research)) {
+      log("log.research.completed",{name:window.I18n.t("research."+button.dataset.research+".name")});
       render();
       window.Save.store(state);
     }
