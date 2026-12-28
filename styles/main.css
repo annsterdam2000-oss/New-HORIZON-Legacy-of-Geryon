@@ -190,3 +190,24 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .offline-duration{display:flex;justify-content:space-between;gap:12px;margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font:9px 'JetBrains Mono',monospace}
 .offline-duration strong{color:var(--text);font-weight:500}
 @media(max-width:520px){.offline-report-main{align-items:flex-start;flex-direction:column;gap:10px}.offline-report-main>strong{font-size:17px}}
+
+
+/* Chapter I story panel */
+.story-panel{margin:0 0 16px;border-color:var(--line)}
+.story-panel .panel-heading{margin-bottom:14px}
+.story-progress-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font:9px 'JetBrains Mono',monospace;letter-spacing:.1em}
+.story-progress-head strong{color:var(--accent);font-size:11px;font-weight:500}
+.story-progress-track{height:5px;margin:10px 0 14px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.story-progress-track span{display:block;height:100%;background:var(--accent);transition:width .25s ease}
+.story-objectives{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.story-objectives li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);color:var(--muted)}
+.story-objective-index{font:10px 'JetBrains Mono',monospace;color:var(--muted)}
+.story-objective-text{font-size:11px;line-height:1.45}
+.story-objective-state{font:8px 'JetBrains Mono',monospace;letter-spacing:.06em}
+.story-objectives li.is-active{color:var(--text)}
+.story-objectives li.is-active .story-objective-index,.story-objectives li.is-active .story-objective-state{color:var(--accent)}
+.story-objectives li.is-complete .story-objective-index,.story-objectives li.is-complete .story-objective-state{color:var(--green)}
+.story-dialogue{margin-top:13px;padding:13px 15px;background:var(--surface-2);border-left:2px solid var(--accent)}
+.story-dialogue .eyebrow{margin:0;color:var(--accent);font:9px 'JetBrains Mono',monospace;letter-spacing:.1em}
+.story-dialogue p{margin:8px 0 0;color:var(--text);font-size:11px;line-height:1.65}
+@media(max-width:520px){.story-objectives li{grid-template-columns:24px minmax(0,1fr);gap:8px}.story-objective-state{grid-column:2}}
