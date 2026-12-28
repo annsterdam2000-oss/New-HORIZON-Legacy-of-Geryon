@@ -53,6 +53,10 @@
 
     const language = window.I18n?.language === "en" ? "en" : "ru";
     const text = copy[language];
+    const eyebrow = document.getElementById("story-eyebrow");
+    const heading = document.getElementById("story-heading");
+    if (eyebrow) eyebrow.textContent = text.eyebrow;
+    if (heading) heading.textContent = text.title;
     const agentCount = Number(state.agents?.count) || 0;
     const checks = [
       Boolean(state.server?.online),
