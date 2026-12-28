@@ -280,6 +280,7 @@
     }
     renderBonuses(agentList);
     renderArchive();
+    window.Story.render(state);
     const agentCost = window.Economy.agentCost(state);
     $("agent-count").textContent = window.I18n.t("agent.meta",{count:state.agents.count,cost:agentCost});
     $("agent-button").disabled = !online || state.tokens < agentCost;
